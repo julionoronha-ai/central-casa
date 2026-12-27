@@ -11,7 +11,9 @@
     "seed": "node scripts/gerar-seed.mjs",
     "cardapio:novo": "node scripts/gerar-cardapio.mjs",
     "resumo:videos": "node scripts/resumo-youtube/fetch-novos-videos.mjs",
-    "resumo:email": "node scripts/resumo-youtube/build-email.mjs"
+    "resumo:email": "node scripts/resumo-youtube/build-email.mjs",
+    "podcasts:gerar": "node scripts/resumo-podcasts/gerar.mjs",
+    "podcasts:test": "node --test 'scripts/resumo-podcasts/*.test.mjs'"
   },
   "devDependencies": {
     "@playwright/test": "^1.45.0",

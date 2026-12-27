@@ -1,0 +1,71 @@
+// Texto de um episódio: usa a transcrição do próprio programa e, na falta, transcreve o áudio.
+
+import { execFile } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { promisify } from 'node:util';
+import { emLotes } from './em-lotes.mjs';
+import { escolherTranscricao, limparTranscricao } from './feed-lib.mjs';
+
+const rodar = promisify(execFile);
+const UA = { 'User-Agent': 'Mozilla/5.0' };
+const MIN_PALAVRAS_POR_MINUTO = 40; // fala normal passa de 120; abaixo disto o texto está incompleto
+const MAX_BYTES = 600 * 1024 * 1024;
+const TIMEOUT_AUDIO_MS = 600000;
+const TIMEOUT_FFMPEG_MS = 600000;
+const SEGUNDOS_POR_PARTE = '600';
+const PARTES_POR_VEZ = 4;
+
+const palavras = (t) => t.split(/\s+/).filter(Boolean).length;
+export const pareceCompleta = (texto, minutos) => palavras(texto) >= (minutos ?? 10) * MIN_PALAVRAS_POR_MINUTO;
+
+function limitador() {
+  let total = 0;
+  return new Transform({
+    transform(parte, _, pronto) {
+      total += parte.length;
+      pronto(total > MAX_BYTES ? new Error('áudio grande demais') : null, parte);
+    },
+  });
+}
+
+async function transcreverAudio(cliente, ep) {
+  if (!ep.audio) throw new Error('episódio sem áudio no feed');
+  const pasta = await mkdtemp(join(tmpdir(), 'podcast-'));
+  try {
+    const res = await fetch(ep.audio, { headers: UA, signal: AbortSignal.timeout(TIMEOUT_AUDIO_MS) });
+    if (!res.ok) throw new Error(`áudio HTTP ${res.status}`);
+    const original = join(pasta, 'original');
+    await pipeline(Readable.fromWeb(res.body), limitador(), createWriteStream(original));
+    await rodar('ffmpeg', ['-nostdin', '-v', 'fatal', '-i', original, '-vn', '-ac', '1', '-ar', '16000', '-b:a', '32k',
+      '-f', 'segment', '-segment_time', SEGUNDOS_POR_PARTE, join(pasta, 'parte_%03d.mp3')],
+    { timeout: TIMEOUT_FFMPEG_MS, killSignal: 'SIGKILL' });
+    const partes = (await readdir(pasta)).filter((f) => f.startsWith('parte_')).sort();
+    const textos = await emLotes(partes, PARTES_POR_VEZ, async (f) => cliente.transcrever(await readFile(join(pasta, f))));
+    return textos.join(' ');
+  } finally {
+    await rm(pasta, { recursive: true, force: true });
+  }
+}
+
+export async function obterTexto(cliente, ep) {
+  const pronta = escolherTranscricao(ep.transcricoes);
+  if (pronta) {
+    try {
+      const res = await fetch(pronta.url, { headers: UA, signal: AbortSignal.timeout(60000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const texto = limparTranscricao(await res.text());
+      if (pareceCompleta(texto, ep.minutos)) return { texto, fonte: 'transcrição do programa' };
+      console.error(`aviso: ${ep.nome}: transcrição pronta incompleta, usando o áudio`);
+    } catch (erro) {
+      console.error(`aviso: ${ep.nome}: transcrição pronta falhou (${erro.message}), usando o áudio`);
+    }
+  }
+  const texto = await transcreverAudio(cliente, ep);
+  if (!pareceCompleta(texto, ep.minutos)) throw new Error('transcrição incompleta');
+  return { texto, fonte: 'transcrição automática' };
+}
