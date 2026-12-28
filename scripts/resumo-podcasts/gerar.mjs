@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Gera o Resumo Podcasts do dia. Não envia nada: grava os arquivos e a rotina envia.
 //
-// Uso: node scripts/resumo-podcasts/gerar.mjs --saida DIR [--estado estado.json] [--forcar] [--chave-externa]
+// Uso: node scripts/resumo-podcasts/gerar.mjs --saida DIR [--lista podcasts-br.json] [--estado estado.json] [--forcar] [--chave-externa]
+// --lista escolhe a edição: o padrão, podcasts.json, é a estrangeira. O arquivo também traz idioma, título e teto.
 // Sem --estado é estreia (últimas 24 h). Com --estado, o arquivo precisa existir; vazio = estreia.
-// Requer ffmpeg e OPENROUTER_API_KEY (ou --chave-externa, na nuvem). RESUMO_TETO_USD muda o teto por rodada (padrão 0.60).
+// Requer ffmpeg e OPENROUTER_API_KEY (ou --chave-externa, na nuvem). RESUMO_TETO_USD muda o teto por rodada (padrão: `tetoUsd` da lista, ou 0.60).
 //
 // Última linha do stdout: PRONTO | JA_ENVIADO | NADA_NOVO
 // Em DIR: email.html, email.txt, assunto.txt, estado-novo.json (publicar só DEPOIS do envio).
@@ -37,8 +38,9 @@ async function baixarFeed(p, tentativas = 2) {
 async function coletar(podcasts, janela) {
   const resultados = await emLotes(podcasts, FEEDS_POR_VEZ, async (p) => {
     try {
-      const novos = selecionarNovos(await baixarFeed(p), { ...janela, desde: janela.desdeDe(p.nome) });
-      return { lido: p.nome, episodios: novos.map((e) => ({ ...e, nome: p.nome, nivel: p.nivel })) };
+      const novos = selecionarNovos(await baixarFeed(p), { ...janela, desde: janela.desdeDe(p.nome), minMinutos: p.minMinutos });
+      const breve = (e) => e.minutos !== null && e.minutos <= (p.breveAte ?? 0);
+      return { lido: p.nome, episodios: novos.map((e) => ({ ...e, nome: p.nome, nivel: p.nivel, breve: breve(e) })) };
     } catch (erro) {
       return { episodios: [], falha: `${p.nome}: feed (${erro.message})` };
     }
@@ -51,12 +53,12 @@ async function coletar(podcasts, janela) {
 }
 
 // Devolve o episódio com `resumo`, ou com `falha` (aí ele desce para o radar).
-async function processarNucleo(cliente, orcamento, ep) {
+async function processarNucleo({ cliente, orcamento, idioma }, ep) {
   const estimativa = custoEstimado(ep);
   if (!orcamento.reservar(estimativa)) return { ...ep, falha: `${ep.nome}: teto de gasto do dia` };
   try {
     const { texto, fonte } = await obterTexto(cliente, ep);
-    return { ...ep, fonte, resumo: await resumirEpisodio(cliente, ep, texto) };
+    return { ...ep, fonte, resumo: await resumirEpisodio(cliente, ep, texto, idioma) };
   } catch (erro) {
     return { ...ep, falha: `${ep.nome}: ${erro.message}` };
   } finally {
@@ -68,13 +70,17 @@ async function principal() {
   const { values: op } = parseArgs({
     options: {
       saida: { type: 'string' },
+      lista: { type: 'string', default: 'podcasts.json' },
       estado: { type: 'string' },
       forcar: { type: 'boolean', default: false },
       'chave-externa': { type: 'boolean', default: false },
     },
   });
-  if (!op.saida) throw new Error('uso: gerar.mjs --saida DIR [--estado estado.json] [--forcar]');
-  const teto = Number(process.env.RESUMO_TETO_USD ?? TETO_PADRAO);
+  if (!op.saida) throw new Error('uso: gerar.mjs --saida DIR [--lista podcasts-br.json] [--estado estado.json] [--forcar]');
+  const {
+    podcasts, titulo, idioma, provedorAudio, tetoUsd = TETO_PADRAO,
+  } = JSON.parse(readFileSync(new URL(op.lista, import.meta.url), 'utf8'));
+  const teto = Number(process.env.RESUMO_TETO_USD ?? tetoUsd);
   if (!(teto > 0)) throw new Error('RESUMO_TETO_USD inválido');
 
   const agora = new Date();
@@ -84,9 +90,8 @@ async function principal() {
 
   const orcamento = criarOrcamento(teto);
   const cliente = criarCliente({
-    chave: process.env.OPENROUTER_API_KEY, chaveExterna: op['chave-externa'], orcamento,
+    chave: process.env.OPENROUTER_API_KEY, chaveExterna: op['chave-externa'], orcamento, idioma, provedorAudio,
   });
-  const { podcasts } = JSON.parse(readFileSync(new URL('./podcasts.json', import.meta.url), 'utf8'));
   const { episodios, feedsLidos, falhas } = await coletar(podcasts, janela);
   if (falhas.length === podcasts.length) throw new Error(`nenhum feed respondeu; o primeiro erro foi ${falhas[0]}`);
   console.error(`${episodios.length} episódios novos; ${falhas.length} feeds com falha`);
@@ -94,14 +99,16 @@ async function principal() {
 
   orcamento.reservar(custoRadar(episodios.filter((e) => e.nivel === 'radar').length));
   const tratados = await emLotes(episodios.filter((e) => e.nivel === 'nucleo'), EPISODIOS_POR_VEZ,
-    (e) => processarNucleo(cliente, orcamento, e));
-  const nucleo = tratados.filter((e) => e.resumo);
+    (e) => processarNucleo({ cliente, orcamento, idioma }, e));
+  const resumidos = tratados.filter((e) => e.resumo);
   const semResumo = tratados.filter((e) => e.falha);
   const paraRadar = [...semResumo, ...episodios.filter((e) => e.nivel === 'radar')];
   const { linhas, erro } = await linhasDoRadar(cliente, paraRadar);
 
   const email = montarEmail({
-    nucleo,
+    titulo,
+    nucleo: resumidos.filter((e) => !e.breve),
+    breves: resumidos.filter((e) => e.breve),
     radar: paraRadar.map((e, i) => ({ ...e, linha: linhas[i] })),
     falhas: [...falhas, ...semResumo.map((e) => e.falha), ...(erro ? [`radar: ${erro}`] : [])],
     monitorados: podcasts.length,

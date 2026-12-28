@@ -2,8 +2,9 @@
 # Lê e grava o estado do Resumo Podcasts num branch próprio, sem tocar na árvore de trabalho.
 #   estado-git.sh ler ARQUIVO      copia o estado para ARQUIVO (na estreia, cria vazio)
 #   estado-git.sh gravar ARQUIVO   publica ARQUIVO como novo estado
+# Um terceiro argumento opcional (ex.: br) separa o estado de cada edição.
 set -eu
-BRANCH=claude/estado-resumo-podcasts
+BRANCH=claude/estado-resumo-podcasts${3:+-$3}
 acao=${1:-}
 arquivo=${2:-}
 [ -n "$arquivo" ] || { echo "uso: estado-git.sh ler|gravar ARQUIVO" >&2; exit 1; }
