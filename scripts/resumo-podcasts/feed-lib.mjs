@@ -1,7 +1,7 @@
 // Leitura de feeds de podcast (RSS) e limpeza de transcrições. Só funções puras.
 
 const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const MIN_MINUTOS = 5; // abaixo disso é trailer ou aviso
+const MIN_MINUTOS = 5; // abaixo disso é trailer ou aviso, salvo `minMinutos` na lista
 const FORMATOS = ['text/vtt', 'application/srt', 'application/x-subrip', 'text/srt', 'text/plain', 'text/html'];
 
 export function decodificar(s) {
@@ -52,10 +52,10 @@ export function lerFeed(xml) {
   return xml.split(/<item[\s>]/).slice(1).map((p) => lerItem(p.split('</item>')[0])).filter(Boolean);
 }
 
-export function selecionarNovos(episodios, { desde, ate, vistos }) {
+export function selecionarNovos(episodios, { desde, ate, vistos, minMinutos = MIN_MINUTOS }) {
   return episodios.filter((e) => {
     const t = new Date(e.publicado);
-    return t >= desde && t <= ate && !vistos.has(e.id) && (e.minutos === null || e.minutos >= MIN_MINUTOS);
+    return t >= desde && t <= ate && !vistos.has(e.id) && (e.minutos === null || e.minutos >= minMinutos);
   });
 }
 

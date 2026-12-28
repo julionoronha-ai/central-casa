@@ -30,7 +30,7 @@ export function criarOrcamento(teto) {
 class ErroDefinitivo extends Error {}
 
 export function criarCliente({
-  chave, chaveExterna = false, orcamento, buscar = fetch, esperar = (ms) => new Promise((r) => setTimeout(r, ms)),
+  chave, chaveExterna = false, orcamento, idioma = 'en', provedorAudio, buscar = fetch, esperar = (ms) => new Promise((r) => setTimeout(r, ms)),
 }) {
   // Na nuvem a chave é um "network secret": o proxy da Anthropic a acrescenta depois que o
   // pedido sai da máquina, e aqui dentro ela nunca existe.
@@ -39,6 +39,8 @@ export function criarCliente({
   // O fetch ecoa o cabeçalho inválido na mensagem de erro, que iria parar no e-mail.
   if (!/^[\x21-\x7e]*$/.test(segredo)) throw new Error('OPENROUTER_API_KEY malformada (espaço, quebra de linha ou acento)');
   const mascarar = (s) => (segredo ? String(s).replaceAll(segredo, '***') : String(s));
+  // Preferência, não exigência: se o provedor cair, o OpenRouter usa outro.
+  const provedor = provedorAudio ? { provider: { order: [provedorAudio], allow_fallbacks: true } } : {};
   const autorizacao = segredo ? { Authorization: `Bearer ${segredo}` } : {};
 
   async function umaVez(rota, corpo) {
@@ -77,7 +79,7 @@ export function criarCliente({
 
   return {
     transcrever: (mp3) => pedir('/audio/transcriptions', {
-      model: MODELO_AUDIO, input_audio: { data: mp3.toString('base64'), format: 'mp3' }, language: 'en', temperature: 0,
+      model: MODELO_AUDIO, input_audio: { data: mp3.toString('base64'), format: 'mp3' }, language: idioma, temperature: 0, ...provedor,
     }, (d) => d.text, { aceitaVazio: true }), // vinheta sem fala devolve texto vazio
     conversar: ({ sistema, usuario, maxTokens }) => pedir('/chat/completions', {
       model: MODELO_TEXTO, max_tokens: maxTokens, reasoning: { effort: 'low' },
