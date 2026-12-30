@@ -69,5 +69,15 @@
   "47488abd-8a4c-431a-8737-669d33a4f619": "2026-12-29T11:01:00.000Z",
   "00399f80-6691-41c3-b136-b220c80756d2": "2026-12-29T11:00:01.000Z",
   "Buzzsprout-20196909": "2026-12-29T14:00:00.000Z"
+ },
+ "pedidos": {
+  "4369689035697c5c4ad2f774a34bd77493d064f306ccedc354d3a1875ce68393": {
+   "lista": "podcasts.json",
+   "nome": "The Intrinsic Value Podcast",
+   "id": "4c00e748-feb9-11f1-b04b-f720e925f99d",
+   "titulo": "TIVP119 (Video): Zoetis (ZTS): The World's Biggest Pet Drugmaker At 13 Times Earnings: Broken Moat Or Bargain? w/ Daniel Mahncke & Shawn O’Malley",
+   "link": "",
+   "em": "2026-12-30T12:24:45.421Z"
+  }
  }
 }
