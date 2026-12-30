@@ -10,7 +10,7 @@ const codigo = codigoDoLink(location.search)
 
 // O que já foi escolhido. O botão Voltar do celular anda entre as telas sem perder isto.
 let escolha = { termo: '', programas: [], programa: null, episodios: [], episodio: null, resposta: null }
-let consulta = 0 // só a última consulta à Apple pode mudar a tela
+let consulta = 0 // só a última consulta (à Apple ou à função) pode mudar a tela
 
 async function apple(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_APPLE_MS) })
@@ -137,10 +137,13 @@ function abrirPrograma(programa) {
 
 async function pedir(denovo) {
   const { programa, episodio } = escolha
+  consulta += 1
+  const minha = consulta
   desenhar({ titulo: 'Enviando o pedido…', texto: 'Leva alguns segundos.' })
   const resposta = await pedirResumo({
     codigo, denovo, avulso: { programaId: programa.id, episodio: episodio.id, programa: programa.nome.slice(0, 200), titulo: episodio.titulo.slice(0, 500) }
   })
+  if (minha !== consulta) return // saiu da tela no meio do envio: o pedido segue, e o resumo chega por e-mail
   escolha = { ...escolha, resposta }
   ir('resultado', { trocar: true })
 }
@@ -151,7 +154,14 @@ $('busca').addEventListener('submit', (e) => {
   if (termo) { $('termo').blur(); buscar(termo) }
 })
 $('palavras').addEventListener('input', () => TELAS.episodios())
-addEventListener('popstate', (e) => abrir(e.state?.tela ?? 'busca'))
+
+// Depois de recarregar a página, o histórico ainda lembra das telas, mas não do que foi escolhido.
+const DADO_DA_TELA = { episodios: 'programa', confirmar: 'episodio', resultado: 'resposta' }
+addEventListener('popstate', (e) => {
+  const tela = e.state?.tela ?? 'busca'
+  if (DADO_DA_TELA[tela] && !escolha[DADO_DA_TELA[tela]]) ir('busca', { trocar: true })
+  else abrir(tela)
+})
 
 if (codigo) ir('busca', { trocar: true })
 else desenhar(mensagemSemCodigo())

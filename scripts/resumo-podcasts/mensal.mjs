@@ -1,11 +1,11 @@
 // Sugestões do mês: compara o que o Júlio pediu em detalhe com o que cada programa ocupou nos
 // e-mails. Só regras, sem IA. Nada muda sozinho: quem decide é ele.
 
-import { anterior, diaDoMes, mesAnterior } from '../../supabase/functions/pedir-resumo/meses.mjs';
+import { anterior, mesAnterior, naJanelaDoMensal } from '../../supabase/functions/pedir-resumo/meses.mjs';
 import { esc } from '../resumo-youtube/build-email.mjs';
+import { feedDoPrograma } from './apple.mjs';
 import { lista, miudo, moldura, secao } from './build-detalhe.mjs';
 
-const ULTIMO_DIA_DO_ENVIO = 5;
 const MIN_DIAS_CONTADOS = 15;
 const MAX_SUGESTOES = 3;
 const MIN_PEDIDOS = 2;
@@ -20,7 +20,27 @@ const chave = (nome) => nome.trim().toLowerCase();
 const maiores = (itens, campo) => itens.toSorted((a, b) => b[campo] - a[campo]).slice(0, MAX_SUGESTOES);
 
 export function devePedirMensal(estado, agora) {
-  return diaDoMes(agora) <= ULTIMO_DIA_DO_ENVIO && (estado?.contagem?.[mesAnterior(agora)]?.dias ?? 0) >= MIN_DIAS_CONTADOS;
+  return naJanelaDoMensal(agora) && (estado?.contagem?.[mesAnterior(agora)]?.dias ?? 0) >= MIN_DIAS_CONTADOS;
+}
+
+const semEnfeite = (feed) => feed.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+/**
+ * O nome na Apple costuma ser outro ("All-In with Chamath, Jason..." é o "All-In" da lista), então o
+ * pedido avulso é ligado à lista pelo endereço do feed. Sem resposta da Apple, fica o nome de lá.
+ */
+export async function nomesDaLista(pedidos, listas, buscarFeed = feedDoPrograma) {
+  const daLista = new Map(listas.flatMap((l) => l.podcasts).map((p) => [semEnfeite(p.feed), p.nome]));
+  const ids = [...new Set(pedidos.map((p) => p.programaId).filter(Boolean))];
+  const nomes = new Map(await Promise.all(ids.map(async (id) => {
+    try {
+      return [id, daLista.get(semEnfeite((await buscarFeed(id)).feed))];
+    } catch (erro) {
+      console.error(`programa ${id}: ${erro.message}`);
+      return [id, undefined];
+    }
+  })));
+  return pedidos.map((p) => ({ ...p, programa: nomes.get(p.programaId) ?? p.programa }));
 }
 
 function contar(pedidos) {

@@ -8,10 +8,11 @@
 //             POST {bilhete, resultado}       -> marca o pedido como enviado ou falhou
 //
 // Os códigos só existem nos e-mails do Júlio; os branches de estado, públicos, têm o hash deles. O
-// bilhete só é conhecido pela rotina. O mensal não pede código: sai uma vez por mês e só para ele.
+// bilhete só é conhecido pela rotina. O mensal não pede código: sai uma vez por mês, do dia 1º ao 5, e
+// só para ele.
 
 import { ehCodigo, hashDe } from './codigo.mjs';
-import { anterior, intervalo, mesAnterior, mesDe } from './meses.mjs';
+import { anterior, intervalo, mesAnterior, mesDe, naJanelaDoMensal } from './meses.mjs';
 
 const ORIGEM = 'https://julionoronha-ai.github.io';
 const ESTADOS = ['claude/estado-resumo-podcasts', 'claude/estado-resumo-podcasts-br']
@@ -32,12 +33,15 @@ const responder = (status, corpo) => new Response(JSON.stringify(corpo), {
   status, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
 });
 
+// Programa e título aparecem no e-mail de falha: sem links nem quebras de linha.
+const semLinks = (s) => s.replace(/https?:\/\/\S+/gi, '').replace(/\s+/g, ' ').trim();
+
 /** Devolve só os campos conhecidos, ou null. O endereço do feed nunca vem da página: a rotina o busca na Apple. */
 function lerAvulso(a) {
   if (!Number.isSafeInteger(a?.programaId) || a.programaId <= 0) return null;
-  const textos = Object.entries(TAMANHOS).map(([campo, max]) => [campo, a[campo], max]);
-  if (!textos.every(([, v, max]) => typeof v === 'string' && v.trim() !== '' && v.length <= max)) return null;
-  return { programaId: a.programaId, ...Object.fromEntries(textos) };
+  if (!Object.entries(TAMANHOS).every(([campo, max]) => typeof a[campo] === 'string' && a[campo].length <= max)) return null;
+  const avulso = { programaId: a.programaId, episodio: a.episodio, programa: semLinks(a.programa), titulo: semLinks(a.titulo) };
+  return Object.values(avulso).every((v) => String(v).trim() !== '') ? avulso : null;
 }
 
 async function acharRegistro(buscar, hash) {
@@ -132,7 +136,8 @@ async function pedir(ctx, corpo) {
 }
 
 async function pedirMensal(ctx) {
-  const mes = mesAnterior(new Date());
+  if (!naJanelaDoMensal(ctx.agora)) return responder(200, { situacao: 'fora_da_janela' });
+  const mes = mesAnterior(ctx.agora);
   const pedidos = await banco(ctx).pedidosAte(mes);
   if (!pedidos.some((p) => p.mes === mes)) return responder(200, { situacao: 'sem_pedidos' });
   return reservarEDisparar(ctx, {
@@ -155,14 +160,14 @@ async function concluir(ctx, { bilhete, resultado }) {
   return responder(linhas.length ? 200 : 404, { situacao: linhas.length ? 'concluido' : 'desconhecido' });
 }
 
-/** @param {Request} req  @param {{env: Record<string, string>, buscar?: typeof fetch}} ctx */
-export async function atender(req, { env, buscar = fetch }) {
+/** @param {Request} req  @param {{env: Record<string, string>, buscar?: typeof fetch, agora?: Date}} ctx */
+export async function atender(req, { env, buscar = fetch, agora = new Date() }) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return responder(405, { situacao: 'invalido' });
   try {
     const corpo = await req.json().catch(() => null);
     if (!corpo || typeof corpo !== 'object') return responder(400, { situacao: 'invalido' });
-    const ctx = { env, buscar };
+    const ctx = { env, buscar, agora };
     if (typeof corpo.bilhete === 'string') return await (corpo.consulta === true ? consultar : concluir)(ctx, corpo);
     return await (corpo.mensal === true ? pedirMensal(ctx) : pedir(ctx, corpo));
   } catch (erro) {

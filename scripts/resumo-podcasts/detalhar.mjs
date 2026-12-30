@@ -21,7 +21,7 @@ import { montarAviso, montarDetalhe } from './build-detalhe.mjs';
 import { lerEstado } from './estado.mjs';
 import { chamarFuncao } from './funcao.mjs';
 import { idiomaDoTexto } from './idioma.mjs';
-import { montarMensal } from './mensal.mjs';
+import { montarMensal, nomesDaLista } from './mensal.mjs';
 import { criarCliente, criarOrcamento } from './openrouter.mjs';
 import { detalharEpisodio } from './resumir-detalhe.mjs';
 import { obterTexto } from './transcricao.mjs';
@@ -99,7 +99,9 @@ async function detalhar(registro, chaveExterna) {
 /** O e-mail do pedido. Se o resumo falhar, sai o aviso com o motivo; o mensal não tem aviso. */
 async function atender(pedido, estados, chaveExterna) {
   if (pedido.tipo === 'mensal') {
-    return ['PRONTO', montarMensal({ ...pedido, contagens: estados.map((e) => e?.contagem), listas: LISTAS.map(lerLista) })];
+    const listas = LISTAS.map(lerLista);
+    const pedidos = await nomesDaLista(pedido.pedidos, listas);
+    return ['PRONTO', montarMensal({ ...pedido, pedidos, contagens: estados.map((e) => e?.contagem), listas })];
   }
   const { registro } = pedido;
   try {

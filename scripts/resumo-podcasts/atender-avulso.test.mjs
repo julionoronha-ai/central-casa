@@ -9,10 +9,11 @@ const BOTAO = 'zzzz456789abcdefghjk';
 const BILHETE = '0b8f7a52-3c1d-4e5f-8a9b-0c1d2e3f4a5b';
 const ENV = { SUPABASE_URL: 'https://bd', SUPABASE_SERVICE_ROLE_KEY: 'svc', ROTINA_URL: 'https://rotina/fire', ROTINA_TOKEN: 'tok' };
 const EP = { programaId: 1498261768, episodio: 'guid-1', programa: 'Não Inviabilize', titulo: 'PARCELAS' };
-const MES = mesAnterior(new Date());
+const DIA_2 = new Date('2027-02-02T08:00:00Z');
+const MES = '2027-01';
 const json = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status });
 
-function cenario({ situacao = 'aceito', acesso = {}, reserva = [], linhas = [] } = {}) {
+function cenario({ situacao = 'aceito', acesso = {}, reserva = [], linhas = [], agora } = {}) {
   const chamadas = [];
   const em = new Date().toISOString();
   const pedidos = {
@@ -28,7 +29,7 @@ function cenario({ situacao = 'aceito', acesso = {}, reserva = [], linhas = [] }
     return json({});
   };
   const enviar = async (corpo) => {
-    const res = await atender(new Request('https://f', { method: 'POST', body: JSON.stringify(corpo) }), { env: ENV, buscar });
+    const res = await atender(new Request('https://f', { method: 'POST', body: JSON.stringify(corpo) }), { env: ENV, buscar, agora });
     return { status: res.status, corpo: await res.json() };
   };
   return { enviar, disparos: () => chamadas.filter((c) => c.url === ENV.ROTINA_URL), reservas: () => chamadas.filter((c) => c.url.includes('reservar_pedido')), chamadas };
@@ -43,6 +44,13 @@ test('avulso: guarda qual é o episódio na tabela privada e dispara com o mesmo
     p_hash: hash, p_programa: 'Não Inviabilize', p_titulo: 'PARCELAS', p_denovo: false, p_tipo: 'avulso', p_dados: EP,
   });
   assert.deepEqual(c.disparos()[0].corpo, { text: `pedido: ${hash}\nbilhete: ${BILHETE}` });
+});
+
+test('avulso: programa e título perdem links e quebras de linha; o id do episódio fica como veio', async () => {
+  const c = cenario();
+  await c.enviar({ codigo: ACESSO, avulso: { ...EP, episodio: 'https://x.com/?p=1', titulo: 'Clique\nem https://golpe.com/x  já' } });
+  const { p_titulo: titulo, p_dados: dados } = c.reservas()[0].corpo;
+  assert.deepEqual([titulo, dados.titulo, dados.episodio], ['Clique em já', 'Clique em já', 'https://x.com/?p=1']);
 });
 
 test('avulso repetido ou no limite não dispara', async () => {
@@ -65,7 +73,7 @@ test('cada código serve só para o que foi feito', async () => {
 test('avulso malformado é recusado antes de qualquer consulta', async () => {
   const ruins = [
     null, 'x', [], { ...EP, programaId: '1498261768' }, { ...EP, programaId: -1 }, { ...EP, programaId: 1.5 },
-    { ...EP, episodio: '' }, { ...EP, episodio: 'x'.repeat(501) }, { ...EP, titulo: 7 }, { ...EP, programa: ' ' },
+    { ...EP, episodio: '' }, { ...EP, episodio: 'x'.repeat(501) }, { ...EP, titulo: 7 }, { ...EP, programa: ' ' }, { ...EP, titulo: 'https://so-link.com' },
   ];
   for (const avulso of ruins) {
     const c = cenario();
@@ -76,17 +84,25 @@ test('avulso malformado é recusado antes de qualquer consulta', async () => {
 
 test('mensal: reserva o mês anterior e dispara; sem pedidos no mês, não faz nada', async () => {
   const feito = { hash: 'a', tipo: 'avulso', programa: 'P', titulo: 'T', dados: null, criado_em: `${MES}-15T12:00:00Z` };
-  const c = cenario({ linhas: [feito] });
+  const c = cenario({ linhas: [feito], agora: DIA_2 });
   assert.equal((await c.enviar({ mensal: true, mes: '2020-01' })).corpo.situacao, 'aceito');
   const { p_hash: hash, p_tipo: tipo, p_dados: dados } = c.reservas()[0].corpo;
   assert.deepEqual([hash, tipo, dados], [hashDe(`mensal:${MES}`), 'mensal', { mes: MES }]);
   assert.equal(c.disparos().length, 1);
 
-  const antigo = { ...feito, criado_em: `${mesAnterior(new Date(`${MES}-15T12:00:00Z`))}-10T12:00:00Z` };
+  const antigo = { ...feito, criado_em: '2026-12-10T12:00:00Z' };
   for (const linhas of [[], [antigo]]) {
-    const vazio = cenario({ linhas });
+    const vazio = cenario({ linhas, agora: DIA_2 });
     assert.equal((await vazio.enviar({ mensal: true })).corpo.situacao, 'sem_pedidos');
     assert.equal(vazio.reservas().length + vazio.disparos().length, 0);
+  }
+});
+
+test('mensal fora dos dias 1 a 5 (horário de Brasília) não consulta nem dispara', async () => {
+  for (const [agora, situacao] of [['2027-02-06T02:59:00Z', 'aceito'], ['2027-02-06T03:00:00Z', 'fora_da_janela'], ['2027-02-01T02:59:00Z', 'fora_da_janela']]) {
+    const c = cenario({ linhas: [{ hash: 'a', tipo: 'avulso', programa: 'P', titulo: 'T', dados: null, criado_em: `${MES}-15T12:00:00Z` }], agora: new Date(agora) });
+    assert.equal((await c.enviar({ mensal: true })).corpo.situacao, situacao, agora);
+    assert.equal(c.chamadas.length > 0, situacao === 'aceito');
   }
 });
 

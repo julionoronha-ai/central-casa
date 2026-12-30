@@ -1,10 +1,13 @@
 // Meses "AAAA-MM" no horário de Brasília. Usado pela função do Supabase e pelos scripts.
 
+const ULTIMO_DIA_DO_MENSAL = 5;
 const FUSO = 'America/Sao_Paulo';
 const diaBrt = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO }).format(new Date(d)); // AAAA-MM-DD
 
 export const mesDe = (data) => diaBrt(data).slice(0, 7);
-export const diaDoMes = (data) => Number(diaBrt(data).slice(8, 10));
+const diaDoMes = (data) => Number(diaBrt(data).slice(8, 10));
+/** As sugestões do mês só saem do dia 1º ao 5. */
+export const naJanelaDoMensal = (agora) => diaDoMes(agora) <= ULTIMO_DIA_DO_MENSAL;
 
 const somar = (mes, n) => {
   const [ano, m] = mes.split('-').map(Number);

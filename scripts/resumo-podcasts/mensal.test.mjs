@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lerEstado, proximoEstado } from './estado.mjs';
-import { devePedirMensal, montarMensal, sugerir } from './mensal.mjs';
+import { devePedirMensal, montarMensal, nomesDaLista, sugerir } from './mensal.mjs';
 
 const MES = '2027-01';
 const LISTAS = [{ podcasts: [
@@ -74,4 +74,20 @@ test('e-mail do mês: o que foi pedido, as sugestões escapadas e como aplicar',
 test('mês sem sugestão diz isso em vez de sair vazio', () => {
   const { html } = montarMensal({ mes: MES, pedidos: [ped('Bom', 'x')], contagens: [], listas: LISTAS });
   assert.ok(html.includes('1 resumo detalhado') && html.includes('Nenhuma mudança a sugerir'));
+});
+
+test('pedido avulso de programa da lista ganha o nome da lista, pelo endereço do feed', async () => {
+  const listas = [{ podcasts: [{ nome: 'All-In', nivel: 'nucleo', feed: 'https://f.com/all-in/' }] }];
+  const pedidos = [ped('All-In with Chamath', 'a', { programaId: 1 }), ped('All-In with Chamath', 'b', { programaId: 1 }),
+    ped('Outro', 'c', { programaId: 2 }), ped('Sem resposta', 'd', { programaId: 3 }), ped('Do botão', 'e')];
+  const chamados = [];
+  const buscarFeed = async (id) => {
+    chamados.push(id);
+    if (id === 3) throw new Error('fora do ar');
+    return { feed: id === 1 ? 'http://F.com/all-in' : 'https://outro.com/rss' };
+  };
+  const prontos = await nomesDaLista(pedidos, listas, buscarFeed);
+  assert.deepEqual(prontos.map((p) => p.programa), ['All-In', 'All-In', 'Outro', 'Sem resposta', 'Do botão']);
+  assert.deepEqual(chamados, [1, 2, 3]); // uma consulta por programa
+  assert.deepEqual(sugerir({ mes: MES, pedidos: prontos, contagens: [], listas }).entrar, []);
 });
