@@ -97,6 +97,11 @@ botão no e-mail → podcast.html?p=CÓDIGO (GitHub Pages)
   sha256 do código com programa, título e id do episódio, por 30 dias.
 - **Travas:** 10 pedidos por dia (os que falham têm folga própria: até 30 tentativas ao todo); clique repetido não gera outro
   pedido; reserva sem conclusão há mais de 20 minutos é liberada; teto de US$ 1 por resumo.
+- **Aviso do Google:** o conector do Gmail troca todo link do e-mail por `google.com/url?q=...`, e o
+  Google mostra um "Aviso de redirecionamento" antes de abrir a página. É preciso tocar no link do
+  aviso. Vale também para o "Abrir". O link segue funcionando depois das 24 h do parâmetro `ust`.
+- **Teste de ponta a ponta (30/12/2026):** 3 min 18 s do clique ao e-mail, US$ 0,167 (episódio de
+  76 min, transcrito do áudio).
 - **Custo medido em 30/12/2026:** US$ 0,14 (114 min em inglês, com transcrição pronta) e
   US$ 0,18 (episódio longo do Flow, transcrito do áudio). Tempo do gerador: de 1 a 2 minutos.
 - **Tabela:** `public.pedidos_resumo` (`supabase/schema-pedidos-resumo.sql`), sem acesso para a
