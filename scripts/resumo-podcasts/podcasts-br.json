@@ -20,6 +20,8 @@
     {"nome": "Pedro + Cora", "nivel": "nucleo", "feed": "https://www.omnycontent.com/d/playlist/4dc4c11a-5a07-47d5-a5d5-b3b50010fd77/24782128-d2e4-4aed-a318-b42000d2f283/59f565a6-7c47-4ee6-8df4-b42000d2f29c/podcast.rss"},
     {"nome": "Vida com IA", "nivel": "nucleo", "feed": "https://anchor.fm/s/59759320/podcast/rss"},
     {"nome": "Dia a Dia da Economia", "nivel": "radar", "feed": "https://feeds.megaphone.fm/GLOBO5430221813"},
+    {"nome": "Flow Podcast", "nivel": "radar", "feed": "https://anchor.fm/s/a5637400/podcast/rss", "filtro": true},
+    {"nome": "Inteligência Ltda.", "nivel": "radar", "feed": "https://anchor.fm/s/6cf4d5a0/podcast/rss", "filtro": true},
     {"nome": "G4 Podcasts", "nivel": "radar", "feed": "https://anchor.fm/s/b2098d84/podcast/rss"},
     {"nome": "PrimoCast", "nivel": "radar", "feed": "https://anchor.fm/s/46a7ee28/podcast/rss"},
     {"nome": "Como Você Fez Isso?", "nivel": "radar", "feed": "https://anchor.fm/s/1031625c/podcast/rss"},

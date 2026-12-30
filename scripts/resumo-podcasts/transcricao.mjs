@@ -9,7 +9,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import { emLotes } from './em-lotes.mjs';
-import { escolherTranscricao, limparTranscricao } from './feed-lib.mjs';
+import { MINUTOS_POR_MARCA, escolherTranscricao, limparComMinutos, limparTranscricao, marca } from './feed-lib.mjs';
 
 const rodar = promisify(execFile);
 const UA = { 'User-Agent': 'Mozilla/5.0' };
@@ -17,7 +17,7 @@ const MIN_PALAVRAS_POR_MINUTO = 40; // fala normal passa de 120; abaixo disto o 
 const MAX_BYTES = 600 * 1024 * 1024;
 const TIMEOUT_AUDIO_MS = 600000;
 const TIMEOUT_FFMPEG_MS = 600000;
-const SEGUNDOS_POR_PARTE = '600';
+const MINUTOS_POR_PARTE = 10;
 const PARTES_POR_VEZ = 4;
 
 const palavras = (t) => t.split(/\s+/).filter(Boolean).length;
@@ -33,7 +33,8 @@ function limitador() {
   });
 }
 
-async function transcreverAudio(cliente, ep) {
+async function transcreverAudio(cliente, ep, comMinutos) {
+  const passo = comMinutos ? MINUTOS_POR_MARCA : MINUTOS_POR_PARTE;
   if (!ep.audio) throw new Error('episódio sem áudio no feed');
   const pasta = await mkdtemp(join(tmpdir(), 'podcast-'));
   try {
@@ -41,31 +42,32 @@ async function transcreverAudio(cliente, ep) {
     if (!res.ok) throw new Error(`áudio HTTP ${res.status}`);
     const original = join(pasta, 'original');
     await pipeline(Readable.fromWeb(res.body), limitador(), createWriteStream(original));
-    await rodar('ffmpeg', ['-nostdin', '-v', 'fatal', '-i', original, '-vn', '-ac', '1', '-ar', '16000', '-b:a', '32k',
-      '-f', 'segment', '-segment_time', SEGUNDOS_POR_PARTE, join(pasta, 'parte_%03d.mp3')],
+    await rodar('ffmpeg', ['-nostdin', '-v', 'fatal', '-protocol_whitelist', 'file', '-i', original, '-vn', '-ac', '1', '-ar', '16000', '-b:a', '32k',
+      '-f', 'segment', '-segment_time', String(passo * 60), join(pasta, 'parte_%03d.mp3')],
     { timeout: TIMEOUT_FFMPEG_MS, killSignal: 'SIGKILL' });
     const partes = (await readdir(pasta)).filter((f) => f.startsWith('parte_')).sort();
     const textos = await emLotes(partes, PARTES_POR_VEZ, async (f) => cliente.transcrever(await readFile(join(pasta, f))));
-    return textos.join(' ');
+    return textos.map((t, i) => (comMinutos ? `${marca(i * passo)} ${t}` : t)).join(' ');
   } finally {
     await rm(pasta, { recursive: true, force: true });
   }
 }
 
-export async function obterTexto(cliente, ep) {
+/** `comMinutos` intercala "[minuto N]" no texto, para o resumo detalhado. */
+export async function obterTexto(cliente, ep, { comMinutos = false } = {}) {
   const pronta = escolherTranscricao(ep.transcricoes);
   if (pronta) {
     try {
       const res = await fetch(pronta.url, { headers: UA, signal: AbortSignal.timeout(60000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const texto = limparTranscricao(await res.text());
+      const texto = (comMinutos ? limparComMinutos : limparTranscricao)(await res.text());
       if (pareceCompleta(texto, ep.minutos)) return { texto, fonte: 'transcrição do programa' };
       console.error(`aviso: ${ep.nome}: transcrição pronta incompleta, usando o áudio`);
     } catch (erro) {
       console.error(`aviso: ${ep.nome}: transcrição pronta falhou (${erro.message}), usando o áudio`);
     }
   }
-  const texto = await transcreverAudio(cliente, ep);
+  const texto = await transcreverAudio(cliente, ep, comMinutos);
   if (!pareceCompleta(texto, ep.minutos)) throw new Error('transcrição incompleta');
   return { texto, fonte: 'transcrição automática' };
 }

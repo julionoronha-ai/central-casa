@@ -14,12 +14,12 @@ const COMPLETO = {
   numeros: [{ numero: '1,7%', o_que: 'inflação', trecho: 'inflação ficou em 1,7% no ano' }],
 };
 
-test('podcasts-br.json: 23 programas, 15 no núcleo, sem feed repetido', () => {
+test('podcasts-br.json: 25 programas, 15 no núcleo, sem feed repetido', () => {
   const { podcasts } = lista;
-  assert.equal(podcasts.length, 23);
+  assert.equal(podcasts.length, 25);
   assert.equal(podcasts.filter((p) => p.nivel === 'nucleo').length, 15);
   assert.ok(podcasts.every((p) => ['nucleo', 'radar'].includes(p.nivel) && p.feed.startsWith('https://')));
-  assert.equal(new Set(podcasts.map((p) => p.feed)).size, 23);
+  assert.equal(new Set(podcasts.map((p) => p.feed)).size, 25);
   assert.equal(lista.idioma, 'pt');
 });
 

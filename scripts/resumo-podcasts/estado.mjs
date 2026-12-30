@@ -6,6 +6,7 @@ const JANELA_ESTREIA = 24 * HORA;
 const FOLGA = 24 * HORA; // episódio que aparece no feed com data anterior à última leitura
 const JANELA_MAXIMA = 96 * HORA;
 const GUARDAR_VISTOS = 10 * 24 * HORA; // precisa ser maior que JANELA_MAXIMA
+const GUARDAR_PEDIDOS = 30 * 24 * HORA; // validade do botão "Resumo detalhado"
 
 const diaBrt = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(d);
 
@@ -36,11 +37,13 @@ export function calcularJanela(estado, agora) {
   };
 }
 
-export function proximoEstado(estado, { episodios, feedsLidos, agora }) {
+export function proximoEstado(estado, { episodios, feedsLidos, agora, pedidos = {} }) {
   const recentes = Object.entries(estado?.vistos ?? {}).filter(([, d]) => agora - new Date(d) < GUARDAR_VISTOS);
+  const pedidosValidos = Object.entries(estado?.pedidos ?? {}).filter(([, p]) => agora - new Date(p.em) < GUARDAR_PEDIDOS);
   return {
     ultimoEnvio: agora.toISOString(),
     feeds: { ...estado?.feeds, ...Object.fromEntries(feedsLidos.map((n) => [n, agora.toISOString()])) },
     vistos: Object.fromEntries([...recentes, ...episodios.map((e) => [e.id, e.publicado])]),
+    pedidos: { ...Object.fromEntries(pedidosValidos), ...pedidos },
   };
 }
