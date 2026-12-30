@@ -1,0 +1,10 @@
+/* Página do botão "Resumo detalhado" (podcast.html). */
+.pedido{max-width:440px;margin:18vh auto 0;padding:28px 24px;background:var(--surface);border-radius:18px;
+  box-shadow:var(--shadow);text-align:center}
+.pedido h1{font-family:'Fraunces',serif;font-size:25px;font-weight:500;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+.pedido p{margin:0;color:#5f5a70;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.pedido button{margin-top:20px;border:0;border-radius:12px;padding:13px 20px;min-height:44px;font:inherit;font-weight:600;
+  color:#fff;background:var(--lilac-deep);cursor:pointer}
+.pedido button:focus-visible{outline:3px solid var(--lilac);outline-offset:3px}
+.pedido button[hidden]{display:none}
+@media (max-width:480px){.pedido{margin:12vh 16px 0}}

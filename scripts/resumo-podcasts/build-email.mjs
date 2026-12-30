@@ -5,6 +5,7 @@
 // O HTML é enxuto de propósito: a sessão da nuvem precisa copiá-lo inteiro para enviar.
 
 import { dataCurta, dataLonga, esc } from '../resumo-youtube/build-email.mjs';
+import { linkDoPedido } from './pedidos.mjs';
 
 const AZUL = '#1c4e80';
 const FRACO = '#6b6673';
@@ -19,6 +20,9 @@ const SECAO = `border-top:2px solid ${AZUL};margin-top:24px;padding-top:12px`;
 const minutos = (m) => (m === null ? '' : `${m} min`);
 const link = (href, texto) => (href ? `<a href="${esc(href)}" style="color:${AZUL}">${esc(texto)}</a>` : esc(texto));
 const lista = (itens) => `<ul style="margin:0;padding-left:18px">\n${itens.map((i) => `<li style="margin-bottom:7px">${i}</li>`).join('\n')}\n</ul>\n`;
+const botao = (codigo) => (codigo
+  ? ` <a href="${linkDoPedido(codigo)}" style="background-color:${AZUL};color:#fff;padding:2px 8px;text-decoration:none">Resumo detalhado</a>`
+  : '');
 const miudo = (html) => `<div style="font-size:13px;color:${FRACO}">${html}</div>`;
 
 function blocoNucleo(e) {
@@ -30,7 +34,7 @@ function blocoNucleo(e) {
   return `<div style="${SECAO}">${miudo([esc(e.nome), minutos(e.minutos)].filter(Boolean).join(' · '))}` +
     `<div style="font-size:17px;font-weight:700;line-height:1.3">${link(e.link, e.titulo)}</div>\n` +
     `<div style="font-size:13px;color:${FRACO};margin:4px 0 8px">${esc(r.quem)}</div>\n${lista(r.pontos.map(esc))}${numeros}` +
-    `<div style="font-size:14px"><b style="color:${cor}">${rotulo}.</b> ${esc(r.ouvir_porque)}</div>${miudo(`Fonte: ${esc(e.fonte)}`)}</div>\n`;
+    `<div style="font-size:14px"><b style="color:${cor}">${rotulo}.</b> ${esc(r.ouvir_porque)}</div>${miudo(`Fonte: ${esc(e.fonte)}${botao(e.codigo)}`)}</div>\n`;
 }
 
 function blocoBreves(breves) {
@@ -45,9 +49,16 @@ function blocoRadar(radar) {
   const itens = radar.map((e) => {
     const nome = `<b>${esc(e.nome)}</b>${e.minutos === null ? '' : ` (${minutos(e.minutos)})`}`;
     const corpo = e.linha ? `${esc(e.linha)}${e.link ? ` ${link(e.link, 'Abrir')}` : ''}` : link(e.link, e.titulo);
-    return `<p style="margin:0 0 10px;font-size:14px">${nome}: ${corpo}</p>`;
+    return `<p style="margin:0 0 10px;font-size:14px">${nome}: ${corpo}${botao(e.codigo)}</p>`;
   });
   return `<h2 style="font-size:17px;margin-bottom:2px;${SECAO}">Radar</h2>${miudo('Só pela descrição do episódio, sem ouvir nem transcrever.')}<br>\n${itens.join('\n')}\n`;
+}
+
+// "Fora do tema: 3 episódios (Flow 2, Rogan 1)."
+function foraDoTema(fora) {
+  if (!fora.length) return '';
+  const nomes = [...new Set(fora.map((e) => e.nome))].map((n) => `${n} ${fora.filter((e) => e.nome === n).length}`);
+  return ` Fora do tema: ${fora.length} ${fora.length === 1 ? 'episódio' : 'episódios'} (${esc(nomes.join(', '))}).`;
 }
 
 function versaoTexto({ titulo, nucleo, breves, radar, agora }) {
@@ -61,7 +72,7 @@ function versaoTexto({ titulo, nucleo, breves, radar, agora }) {
 
 /** @returns {{assunto: string, html: string, texto: string}} */
 export function montarEmail({
-  nucleo, breves = [], radar, falhas, monitorados, agora, titulo = 'Resumo Podcasts',
+  nucleo, breves = [], radar, falhas, monitorados, agora, titulo = 'Resumo Podcasts', fora = [],
 }) {
   const resumidos = nucleo.length + breves.length;
   if (!resumidos && !radar.length) throw new Error('nada a enviar');
@@ -80,7 +91,7 @@ export function montarEmail({
     miudo(`${dataLonga(agora)} · ${resumidos} resumidos, ${radar.length} no radar`) +
     alerta + teses + ordenado.map(blocoNucleo).join('') + blocoBreves(breves) + blocoRadar(radar) +
     `<div style="font-size:12px;color:${FRACO};border-top:1px solid #dddddd;margin-top:20px;padding-top:10px">` +
-    `Resumo feito por IA a partir de transcrições; nomes e números podem conter erro. Opiniões são dos convidados, não recomendação de investimento. ${monitorados} programas monitorados. ${situacao}</div></div>`;
+    `Resumo feito por IA a partir de transcrições; nomes e números podem conter erro. Opiniões são dos convidados, não recomendação de investimento. ${monitorados} programas monitorados.${foraDoTema(fora)} ${situacao}</div></div>`;
   return {
     assunto: `${titulo} ${dataCurta(agora)}: ${resumidos} resumidos, ${radar.length} no radar`,
     html,

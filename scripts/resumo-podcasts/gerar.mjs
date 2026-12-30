@@ -15,8 +15,10 @@ import { parseArgs } from 'node:util';
 import { montarEmail } from './build-email.mjs';
 import { emLotes } from './em-lotes.mjs';
 import { calcularJanela, lerEstado, proximoEstado } from './estado.mjs';
-import { lerFeed, selecionarNovos } from './feed-lib.mjs';
+import { baixarFeed } from './baixar-feed.mjs';
+import { selecionarNovos } from './feed-lib.mjs';
 import { criarCliente, criarOrcamento } from './openrouter.mjs';
+import { comPedidos } from './pedidos.mjs';
 import { custoEstimado, custoRadar, linhasDoRadar, resumirEpisodio } from './resumir.mjs';
 import { obterTexto } from './transcricao.mjs';
 
@@ -24,23 +26,12 @@ const TETO_PADRAO = 0.6;
 const FEEDS_POR_VEZ = 8;
 const EPISODIOS_POR_VEZ = 3;
 
-async function baixarFeed(p, tentativas = 2) {
-  try {
-    const res = await fetch(p.feed, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(90000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return lerFeed(await res.text());
-  } catch (erro) {
-    if (tentativas > 1) return baixarFeed(p, tentativas - 1);
-    throw erro;
-  }
-}
-
 async function coletar(podcasts, janela) {
   const resultados = await emLotes(podcasts, FEEDS_POR_VEZ, async (p) => {
     try {
       const novos = selecionarNovos(await baixarFeed(p), { ...janela, desde: janela.desdeDe(p.nome), minMinutos: p.minMinutos });
       const breve = (e) => e.minutos !== null && e.minutos <= (p.breveAte ?? 0);
-      return { lido: p.nome, episodios: novos.map((e) => ({ ...e, nome: p.nome, nivel: p.nivel, breve: breve(e) })) };
+      return { lido: p.nome, episodios: novos.map((e) => ({ ...e, nome: p.nome, nivel: p.nivel, filtro: p.filtro, breve: breve(e) })) };
     } catch (erro) {
       return { episodios: [], falha: `${p.nome}: feed (${erro.message})` };
     }
@@ -102,14 +93,20 @@ async function principal() {
     (e) => processarNucleo({ cliente, orcamento, idioma }, e));
   const resumidos = tratados.filter((e) => e.resumo);
   const semResumo = tratados.filter((e) => e.falha);
-  const paraRadar = [...semResumo, ...episodios.filter((e) => e.nivel === 'radar')];
-  const { linhas, erro } = await linhasDoRadar(cliente, paraRadar);
+  const candidatos = [...semResumo, ...episodios.filter((e) => e.nivel === 'radar')];
+  const { linhas, fora, erro } = await linhasDoRadar(cliente, candidatos);
+  const radar = candidatos.map((e, i) => ({ ...e, linha: linhas[i] })).filter((_, i) => !fora[i]);
+  if (!resumidos.length && !radar.length) return 'NADA_NOVO';
+
+  // O botão "Resumo detalhado" sai em todos, menos nos rápidos, que já são o episódio inteiro.
+  const { episodios: comBotao, pedidos } = comPedidos([...resumidos.filter((e) => !e.breve), ...radar], op.lista, agora);
 
   const email = montarEmail({
     titulo,
-    nucleo: resumidos.filter((e) => !e.breve),
+    nucleo: comBotao.filter((e) => e.resumo),
     breves: resumidos.filter((e) => e.breve),
-    radar: paraRadar.map((e, i) => ({ ...e, linha: linhas[i] })),
+    radar: comBotao.filter((e) => !e.resumo),
+    fora: candidatos.filter((_, i) => fora[i]),
     falhas: [...falhas, ...semResumo.map((e) => e.falha), ...(erro ? [`radar: ${erro}`] : [])],
     monitorados: podcasts.length,
     agora,
@@ -122,7 +119,7 @@ async function principal() {
   gravar('email.html', email.html);
   gravar('email.txt', email.texto);
   gravar('assunto.txt', email.assunto);
-  gravar('estado-novo.json', `${JSON.stringify(proximoEstado(estado, { episodios: concluidos, feedsLidos, agora }), null, 1)}\n`);
+  gravar('estado-novo.json', `${JSON.stringify(proximoEstado(estado, { episodios: concluidos, feedsLidos, agora, pedidos }), null, 1)}\n`);
   console.error(`custo: US$ ${orcamento.gasto().toFixed(3)} (teto ${teto}); HTML: ${email.html.length} caracteres`);
   return 'PRONTO';
 }

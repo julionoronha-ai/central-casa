@@ -87,10 +87,10 @@ test('escolherTranscricao prefere formato com texto e ignora JSON', () => {
   assert.equal(escolherTranscricao([]), null);
 });
 
-test('podcasts.json: 44 programas, 15 no núcleo, sem feed repetido', () => {
+test('podcasts.json: 48 programas, 15 no núcleo, sem feed repetido', () => {
   const { podcasts } = JSON.parse(readFileSync(new URL('./podcasts.json', import.meta.url), 'utf8'));
-  assert.equal(podcasts.length, 44);
+  assert.equal(podcasts.length, 48);
   assert.equal(podcasts.filter((p) => p.nivel === 'nucleo').length, 15);
   assert.ok(podcasts.every((p) => ['nucleo', 'radar'].includes(p.nivel) && p.feed.startsWith('https://')));
-  assert.equal(new Set(podcasts.map((p) => p.feed)).size, 44);
+  assert.equal(new Set(podcasts.map((p) => p.feed)).size, 48);
 });

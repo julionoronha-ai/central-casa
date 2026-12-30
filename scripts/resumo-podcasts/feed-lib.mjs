@@ -95,3 +95,23 @@ export function limparTranscricao(bruto) {
   });
   return decodificar(saida.join(' ')).replace(/\s+/g, ' ').trim();
 }
+
+export const MINUTOS_POR_MARCA = 5;
+export const marca = (minuto) => `[minuto ${minuto}]`;
+
+const minutoDe = (linha) => Math.floor(linha.split('-->')[0].trim().split(':').reduce((t, p) => t * 60 + parseFloat(p.replace(',', '.')), 0) / 60);
+
+// Como limparTranscricao, mas com "[minuto N]" a cada 5 minutos, para o resumo detalhado situar
+// cada assunto. Sem horários no original, sai sem marcas.
+export function limparComMinutos(bruto) {
+  const linhas = bruto.split(/\r?\n/).filter((l, i, todas) => !(/^\s*\d+\s*$/.test(l) && ehHorario((todas[i + 1] ?? '').trim())));
+  if (!linhas.some((l) => ehHorario(l.trim()))) return limparTranscricao(bruto);
+  const grupos = new Map();
+  let atual = null;
+  for (const l of linhas) {
+    if (ehHorario(l.trim())) atual = Math.floor(minutoDe(l.trim()) / MINUTOS_POR_MARCA) * MINUTOS_POR_MARCA;
+    if (atual !== null) grupos.set(atual, [...(grupos.get(atual) ?? []), l]);
+  }
+  return [...grupos].map(([m, ls]) => [m, limparTranscricao(ls.join('\n'))])
+    .filter(([, t]) => t).map(([m, t]) => `${marca(m)} ${t}`).join(' ');
+}
