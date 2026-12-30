@@ -110,7 +110,7 @@ botão no e-mail → podcast.html?p=CÓDIGO (GitHub Pages)
 | Sintoma | Causa provável |
 | --- | --- |
 | Página diz "Não consegui fazer o pedido" | Supabase pausado por falta de uso (reativar no painel), token da rotina revogado ou rotina pausada. O motivo exato fica nos logs da função |
-| Página diz "Este link não vale mais" | e-mail com mais de 30 dias, ou enviado há menos de 5 minutos (cache do GitHub) |
+| Página diz "Não encontrei este episódio" | e-mail com mais de 30 dias, ou enviado há menos de 5 minutos (o GitHub guarda cópia do estado por esse tempo e ignora parâmetros na URL) |
 | "Pedido recebido", mas sem e-mail em 10 minutos | abrir a última execução da rotina sob pedido em claude.ai/code/routines |
 | E-mail "Não consegui detalhar" | o motivo vem no próprio e-mail; em geral, áudio fora do ar |
 
