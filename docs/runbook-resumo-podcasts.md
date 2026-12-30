@@ -132,15 +132,19 @@ botão no fim do e-mail diário → pedir-podcast.html?p=CÓDIGO
   feed vem sempre da Apple, nunca da página.
 - **Idioma:** detectado pelo texto. Fora de português e inglês, o resumo sai sem o quadro de números,
   porque os números não teriam como ser conferidos.
-- **Custo medido em 30/12/2026:** US$ 0,07 num episódio de 18 min. Conta no mesmo limite de 10 por dia.
+- **Teste de ponta a ponta (30/12/2026):** 1 min 31 s do clique ao e-mail, num episódio de 18 min. Outro
+  episódio do mesmo tamanho custou US$ 0,07 no Mac. Conta no mesmo limite de 10 por dia.
 
 ### Sugestões do mês
 
-Do dia 1º ao 5, cada edição chama a função com `{mensal: true}`; fora desses dias, a função responde
-`fora_da_janela`. Ela olha os
-pedidos do mês anterior (horário de Brasília): sem nenhum, responde `sem_pedidos`; com algum, reserva
-o mês e dispara a rotina sob pedido, que manda um e-mail com os pedidos e as sugestões. Só sai um
-e-mail por mês, com até 3 tentativas. Erro aqui vai para o log e não atrapalha o e-mail do dia.
+Do dia 1º ao 5, cada edição chama a função com `{mensal: true}`; fora desses dias, a resposta é
+`fora_da_janela`. A função olha os pedidos do mês anterior (horário de Brasília): sem nenhum, responde
+`sem_pedidos`; com algum, reserva o mês e dispara a rotina sob pedido, que manda um e-mail com os
+pedidos e as sugestões. Só sai um e-mail por mês, com até 3 tentativas. Erro aqui vai para o log e não
+atrapalha o e-mail do dia.
+
+O pedido avulso é ligado ao programa da lista pelo endereço do feed, porque o nome na Apple costuma ser
+outro (em 30/12/2026, 30 dos 73 programas tinham nome diferente, e os 73 casavam pelo feed).
 
 | Sugestão | Regra (`mensal.mjs`) |
 | --- | --- |
