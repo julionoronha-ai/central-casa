@@ -20,7 +20,7 @@ const SECAO = `border-top:2px solid ${AZUL};margin-top:24px;padding-top:12px`;
 const minutos = (m) => (m === null ? '' : `${m} min`);
 const link = (href, texto) => (href ? `<a href="${esc(href)}" style="color:${AZUL}">${esc(texto)}</a>` : esc(texto));
 const lista = (itens) => `<ul style="margin:0;padding-left:18px">\n${itens.map((i) => `<li style="margin-bottom:7px">${i}</li>`).join('\n')}\n</ul>\n`;
-const botaoPara = (url, texto) => ` <a href="${url}" style="background-color:${AZUL};color:#fff;padding:2px 8px;text-decoration:none">${texto}</a>`;
+const botaoPara = (url, texto) => ` <a href="${url}" style="background-color:${AZUL};color:#fff;padding:2px 8px;text-decoration:none;white-space:nowrap">${texto}</a>`;
 const botao = (codigo) => (codigo ? botaoPara(linkDoPedido(codigo), 'Resumo detalhado') : '');
 const miudo = (html) => `<div style="font-size:13px;color:${FRACO}">${html}</div>`;
 
