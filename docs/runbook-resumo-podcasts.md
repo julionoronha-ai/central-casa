@@ -60,6 +60,9 @@ pelo OpenRouter.
 | `baixar-feed.mjs` | download do feed com nova tentativa |
 | `pedidos.mjs` | código do botão "Resumo detalhado" e registro no estado |
 | `detalhar.mjs`, `resumir-detalhe.mjs`, `build-detalhe.mjs` | resumo detalhado sob pedido |
+| `apple.mjs`, `idioma.mjs` | feed do programa pelo número da Apple e idioma do episódio, no pedido avulso |
+| `funcao.mjs` | chamada à função `pedir-resumo` |
+| `mensal.mjs` | regras e e-mail das sugestões do mês |
 
 ## Travas
 
@@ -112,10 +115,66 @@ botão no e-mail → podcast.html?p=CÓDIGO (GitHub Pages)
 - **Testar no Mac sem enviar:** `node scripts/resumo-podcasts/detalhar.mjs --pedido HASH
   --bilhete UUID --saida DIR --estado estado.json`, com um `estado.json` que tenha o pedido.
 
+### Pedir outro episódio
+
+```text
+botão no fim do e-mail diário → pedir-podcast.html?p=CÓDIGO
+  → busca do programa e lista de episódios, direto na Apple
+  → função pedir-resumo → mesma rotina sob pedido
+  → detalhar.mjs pergunta à função o que foi pedido, com o bilhete → e-mail → conclusão
+```
+
+- **Código:** um por e-mail diário, válido por 30 dias. No estado, é o registro com `tipo: "avulso"`,
+  só com o sha256. O código da página não serve para o botão de um episódio, nem o contrário.
+- **O que fica privado:** programa e episódio escolhidos vão só para a tabela `pedidos_resumo`
+  (colunas `tipo` e `dados`). A rotina recebe apenas o hash e o bilhete.
+- **Alcance:** programas com feed aberto na Apple, nos 200 episódios mais recentes. O endereço do
+  feed vem sempre da Apple, nunca da página.
+- **Idioma:** detectado pelo texto. Fora de português e inglês, o resumo sai sem o quadro de números,
+  porque os números não teriam como ser conferidos.
+- **Custo medido em 30/12/2026:** US$ 0,07 num episódio de 18 min. Conta no mesmo limite de 10 por dia.
+
+### Sugestões do mês
+
+Do dia 1º ao 5, cada edição chama a função com `{mensal: true}`; fora desses dias, a função responde
+`fora_da_janela`. Ela olha os
+pedidos do mês anterior (horário de Brasília): sem nenhum, responde `sem_pedidos`; com algum, reserva
+o mês e dispara a rotina sob pedido, que manda um e-mail com os pedidos e as sugestões. Só sai um
+e-mail por mês, com até 3 tentativas. Erro aqui vai para o log e não atrapalha o e-mail do dia.
+
+| Sugestão | Regra (`mensal.mjs`) |
+| --- | --- |
+| Subir para o resumo completo | no radar, 2 ou mais episódios pedidos e pelo menos 30% dos publicados |
+| Descer para o radar | no núcleo, 4 ou mais episódios, nenhum pedido e 75% ou mais com "O resumo basta" |
+| Sair da lista | no radar, 4 ou mais episódios por mês e nenhum pedido em 2 meses seguidos |
+| Entrar no radar | fora das listas, 2 ou mais episódios pedidos |
+
+Nada muda sozinho: a mudança é feita na lista, como em "Operações comuns". A contagem de episódios
+por programa fica no `estado.json` (`contagem`, 3 meses) e só é usada com 15 dias ou mais no mês.
+
+### Cópia no segundo cérebro
+
+Roda no Mac do Júlio, fora deste repositório: `~/evolving-brain/scripts/podcasts_para_vault.py`, às
+07:40, 12:40, 18:40 e 23:20. Lê no Gmail os e-mails "Resumo detalhado" enviados pela própria conta e
+grava uma nota por e-mail. Ele depende da **ficha no fim do `email.txt`** (`programa`, `titulo`,
+`publicado`, `minutos`, `fonte`, `link`): ao mudar `build-detalhe.mjs`, conferir o script também.
+
+### Publicar mudança na função ou na tabela
+
+1. Aplicar `supabase/schema-pedidos-resumo.sql` antes da função. Ele pode ser reaplicado e aceita a
+   chamada da versão anterior.
+2. Publicar a função com os quatro arquivos: `index.ts`, `atender.mjs`, `codigo.mjs` e `meses.mjs`,
+   com a verificação de JWT ligada.
+3. Abrir um botão já usado: a página deve responder "Este você já recebeu".
+
+### Se algo falhar
+
 | Sintoma | Causa provável |
 | --- | --- |
 | Página diz "Não consegui fazer o pedido" | Supabase pausado por falta de uso (reativar no painel), token da rotina revogado ou rotina pausada. O motivo exato fica nos logs da função |
 | Página diz "Não encontrei este episódio" | e-mail com mais de 30 dias, ou enviado há menos de 5 minutos (o GitHub guarda cópia do estado por esse tempo e ignora parâmetros na URL) |
+| "Pedir outro episódio" diz "Este link não vale mais" | mesma causa: abrir pelo e-mail diário mais recente |
+| Programa aparece como "Sem áudio aberto" | exclusivo de um aplicativo, como o Spotify; não há o que transcrever |
 | "Pedido recebido", mas sem e-mail em 10 minutos | abrir a última execução da rotina sob pedido em claude.ai/code/routines |
 | E-mail "Não consegui detalhar" | o motivo vem no próprio e-mail; em geral, áudio fora do ar |
 

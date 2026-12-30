@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://khfuxkxtojunkrcizobn.supabase.co https://itunes.apple.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'self'">
+  <title>Pedir outro episódio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/podcast.css">
+</head>
+<body>
+  <main class="avulso">
+    <h1 id="titulo" tabindex="-1">Pedir outro episódio</h1>
+    <p id="texto" class="apoio" role="status"></p>
+
+    <div class="acoes">
+      <button id="acao" type="button" class="principal" hidden></button>
+      <button id="voltar" type="button" class="secundario" hidden></button>
+    </div>
+
+    <form id="busca" role="search" hidden>
+      <label for="termo">Nome do programa</label>
+      <div class="linha">
+        <input id="termo" type="search" autocomplete="off" enterkeyhint="search" required maxlength="100">
+        <button type="submit" class="principal">Buscar</button>
+      </div>
+    </form>
+
+    <div id="filtro" hidden>
+      <label for="palavras">Filtrar pelo título</label>
+      <input id="palavras" type="search" autocomplete="off" maxlength="100">
+    </div>
+
+    <ul id="lista" class="opcoes"></ul>
+    <noscript><p>Esta página precisa de JavaScript.</p></noscript>
+  </main>
+  <script type="module" src="js/pedir-podcast-app.js"></script>
+</body>
+</html>
