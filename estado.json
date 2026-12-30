@@ -1,29 +1,31 @@
 {
- "ultimoEnvio": null,
+ "ultimoEnvio": "2026-12-30T12:34:51.651Z",
  "feeds": {
-  "O Assunto": "2026-12-30T08:10:42.112Z",
-  "Petit Journal": "2026-12-30T08:10:42.112Z",
-  "Foro de Teresina": "2026-12-30T08:10:42.112Z",
-  "A Hora": "2026-12-30T08:10:42.112Z",
-  "O Mundo em Meia Hora": "2026-12-30T08:10:42.112Z",
-  "Xadrez Verbal": "2026-12-30T08:10:42.112Z",
-  "Market Makers": "2026-12-30T08:10:42.112Z",
-  "Stock Pickers": "2026-12-30T08:10:42.112Z",
-  "Os Sócios": "2026-12-30T08:10:42.112Z",
-  "Café com Ferri": "2026-12-30T08:10:42.112Z",
-  "Jota Jota Podcast": "2026-12-30T08:10:42.112Z",
-  "IA Sob Controle": "2026-12-30T08:10:42.112Z",
-  "AI First Cast": "2026-12-30T08:10:42.112Z",
-  "Pedro + Cora": "2026-12-30T08:10:42.112Z",
-  "Vida com IA": "2026-12-30T08:10:42.112Z",
-  "Dia a Dia da Economia": "2026-12-30T08:10:42.112Z",
-  "G4 Podcasts": "2026-12-30T08:10:42.112Z",
-  "PrimoCast": "2026-12-30T08:10:42.112Z",
-  "Como Você Fez Isso?": "2026-12-30T08:10:42.112Z",
-  "ResumoCast": "2026-12-30T08:10:42.112Z",
-  "Vou Te Mandar um Áudio": "2026-12-30T08:10:42.112Z",
-  "IA Todo Dia": "2026-12-30T08:10:42.112Z",
-  "Nutrição, Exercício e Saúde": "2026-12-30T08:10:42.112Z"
+  "O Assunto": "2026-12-30T12:34:51.651Z",
+  "Petit Journal": "2026-12-30T12:34:51.651Z",
+  "Foro de Teresina": "2026-12-30T12:34:51.651Z",
+  "A Hora": "2026-12-30T12:34:51.651Z",
+  "O Mundo em Meia Hora": "2026-12-30T12:34:51.651Z",
+  "Xadrez Verbal": "2026-12-30T12:34:51.651Z",
+  "Market Makers": "2026-12-30T12:34:51.651Z",
+  "Stock Pickers": "2026-12-30T12:34:51.651Z",
+  "Os Sócios": "2026-12-30T12:34:51.651Z",
+  "Café com Ferri": "2026-12-30T12:34:51.651Z",
+  "Jota Jota Podcast": "2026-12-30T12:34:51.651Z",
+  "IA Sob Controle": "2026-12-30T12:34:51.651Z",
+  "AI First Cast": "2026-12-30T12:34:51.651Z",
+  "Pedro + Cora": "2026-12-30T12:34:51.651Z",
+  "Vida com IA": "2026-12-30T12:34:51.651Z",
+  "Dia a Dia da Economia": "2026-12-30T12:34:51.651Z",
+  "G4 Podcasts": "2026-12-30T12:34:51.651Z",
+  "PrimoCast": "2026-12-30T12:34:51.651Z",
+  "Como Você Fez Isso?": "2026-12-30T12:34:51.651Z",
+  "ResumoCast": "2026-12-30T12:34:51.651Z",
+  "Vou Te Mandar um Áudio": "2026-12-30T12:34:51.651Z",
+  "IA Todo Dia": "2026-12-30T12:34:51.651Z",
+  "Nutrição, Exercício e Saúde": "2026-12-30T12:34:51.651Z",
+  "Flow Podcast": "2026-12-30T12:34:51.651Z",
+  "Inteligência Ltda.": "2026-12-30T12:34:51.651Z"
  },
  "vistos": {
   "85e9a929-3b09-4b97-9280-07cb9df610ec": "2026-12-27T21:02:04.000Z",
@@ -41,6 +43,35 @@
   "16e33ca9-96c9-4c8f-b1b9-f1c7ee2fd5af": "2026-12-29T15:00:00.000Z",
   "c728e9f7-23b2-44bf-9045-e793cf5e0e91": "2026-12-30T04:02:00.000Z",
   "316cf8f8-cda8-4bc0-b10e-a0c373be71be": "2026-12-30T03:05:00.000Z",
-  "9c8e0668-210d-41b2-9529-e47af929adc3": "2026-12-29T10:00:00.000Z"
+  "9c8e0668-210d-41b2-9529-e47af929adc3": "2026-12-29T10:00:00.000Z",
+  "272af6e7-16f7-4c76-bb98-72b6ef4de079": "2026-12-30T00:00:00.000Z",
+  "6e19f7f5-d0ce-411f-b178-bf4b0eb6e79c": "2026-12-30T10:00:00.000Z",
+  "9c321741-3b05-48e9-8b59-6e69abd69738": "2026-12-30T09:00:00.000Z"
+ },
+ "pedidos": {
+  "b19bc0ccff8a2ba1b49503576b019e11ebbe244ee39979c53ee5809084315ac7": {
+   "lista": "podcasts-br.json",
+   "nome": "Inteligência Ltda.",
+   "id": "272af6e7-16f7-4c76-bb98-72b6ef4de079",
+   "titulo": "2009 - A HISTÓRIA OBSCURA DO BOPE: PIMENTEL E CEL. ANDRÉ BATISTA",
+   "link": "https://podcasters.spotify.com/pod/show/inteligencialtda/episodes/2009---A-HISTRIA-OBSCURA-DO-BOPE-PIMENTEL-E-CEL--ANDR-BATISTA-e3vbbuu",
+   "em": "2026-12-30T12:34:51.651Z"
+  },
+  "f042fb7ef9a6c0b0b2b40b8a9114464d0666ec136a4b5e572f3f2ce451278d65": {
+   "lista": "podcasts-br.json",
+   "nome": "ResumoCast",
+   "id": "6e19f7f5-d0ce-411f-b178-bf4b0eb6e79c",
+   "titulo": "T7 EP70 \"Aventuras Empresariais\" de John Brooks: o carro de US$ 250 milhões e o culpado que não estava na sala (negócios)",
+   "link": "https://podcasters.spotify.com/pod/show/resumocast/episodes/T7-EP70-Aventuras-Empresariais-de-John-Brooks-o-carro-de-US-250-milhes-e-o-culpado-que-no-estava-na-sala-negcios-e3v55eq",
+   "em": "2026-12-30T12:34:51.651Z"
+  },
+  "c25616a954e3df78c446352d68de98f81bc84df13cfa45fbddd98ad048b7de3a": {
+   "lista": "podcasts-br.json",
+   "nome": "IA Todo Dia",
+   "id": "9c321741-3b05-48e9-8b59-6e69abd69738",
+   "titulo": "Melhores momentos do IA Todo Dia em 2026 | Parte 1 • Janeiro a março",
+   "link": "https://podcasters.spotify.com/pod/show/iatododia/episodes/Melhores-momentos-do-IA-Todo-Dia-em-2026--Parte-1--Janeiro-a-maro-e3vbmbd",
+   "em": "2026-12-30T12:34:51.651Z"
+  }
  }
 }
