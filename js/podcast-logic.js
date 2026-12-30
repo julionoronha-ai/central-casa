@@ -29,7 +29,7 @@ export function mensagem({ situacao, programa, titulo, quando } = {}) {
     case 'limite':
       return { titulo: 'Limite de hoje atingido', texto: 'Já foram 10 pedidos hoje. O botão volta a funcionar amanhã.', acao: null }
     case 'desconhecido':
-      return { titulo: 'Este link não vale mais', texto: 'O botão funciona por 30 dias. Se o e-mail é recente, espere alguns minutos e tente outra vez.', acao: 'tentar', rotulo: 'Tentar outra vez' }
+      return { titulo: 'Não encontrei este episódio', texto: 'Se o e-mail acabou de chegar, espere 5 minutos e tente outra vez. Se ele tem mais de 30 dias, o link venceu.', acao: 'tentar', rotulo: 'Tentar outra vez' }
     case 'invalido':
       return { titulo: 'Link incompleto', texto: 'Abra esta página pelo botão do e-mail de podcasts.', acao: null }
     default:
