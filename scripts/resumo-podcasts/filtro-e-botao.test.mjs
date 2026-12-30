@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { linhasDoRadar } from './resumir.mjs';
 import { montarEmail } from './build-email.mjs';
 import { calcularJanela, lerEstado, proximoEstado } from './estado.mjs';
-import { comPedidos, linkDoPedido } from './pedidos.mjs';
+import { comPedidos, linkDoAcesso, linkDoPedido, novoAcesso } from './pedidos.mjs';
 import { ehCodigo, hashDe } from '../../supabase/functions/pedir-resumo/codigo.mjs';
 
 const AGORA = new Date('2026-12-31T08:00:00Z');
@@ -74,4 +74,13 @@ test('o rodapé conta os episódios fora do tema', () => {
   assert.ok(montar([ep({ nome: 'Flow' }), ep({ nome: 'Flow' }), ep({ nome: 'Rogan' })]).includes('Fora do tema: 3 episódios (Flow 2, Rogan 1).'));
   assert.ok(montar([ep({ nome: 'Flow' })]).includes('Fora do tema: 1 episódio (Flow 1).'));
   assert.equal(montar([]).includes('Fora do tema'), false);
+});
+
+test('cada e-mail leva um código próprio para a página "Pedir outro episódio"', () => {
+  const { codigo, pedidos } = novoAcesso(AGORA);
+  assert.ok(ehCodigo(codigo) && codigo !== novoAcesso(AGORA).codigo);
+  assert.deepEqual(pedidos, { [hashDe(codigo)]: { tipo: 'avulso', em: AGORA.toISOString() } });
+  const montar = (acesso) => montarEmail({ nucleo: [], radar: [{ ...ep(), linha: 'l' }], falhas: [], monitorados: 2, agora: AGORA, acesso }).html;
+  assert.ok(montar(codigo).includes(`href="${linkDoAcesso(codigo)}"`) && montar(codigo).includes('Pedir outro episódio'));
+  assert.equal(montar(undefined).includes('Pedir outro'), false);
 });

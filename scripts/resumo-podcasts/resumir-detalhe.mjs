@@ -7,6 +7,7 @@ import {
 
 const VEREDITOS = ['sim', 'parcial', 'nao'];
 const MIN_BLOCOS = 2;
+const nomeDoIdioma = (idioma) => IDIOMAS[idioma]?.nome ?? 'seu próprio idioma';
 
 const pedido = (idioma) => `${REGRA}
 Desta vez o leitor pediu para se aprofundar neste episódio: ele quer entender o conteúdo como se tivesse ouvido, em 6 a 8 minutos de leitura (1.300 a 1.700 palavras no total, menos se o episódio for curto). Prefira explicar o raciocínio, os exemplos e as evidências a listar assuntos.
@@ -16,7 +17,7 @@ Formato: {
 "tese": "a ideia central e a conclusão do episódio, em 2 ou 3 frases",
 "blocos": [{"minuto": 15, "titulo": "assunto em até 8 palavras", "texto": "1 ou 2 parágrafos separados por uma linha em branco, de 80 a 180 palavras ao todo, dizendo quem afirmou o quê e com que argumento"}],
 "contrapontos": ["discordâncias entre os participantes, ressalvas que eles mesmos fazem e afirmações importantes feitas sem evidência no episódio"],
-"numeros": [{"numero": "em algarismos", "o_que": "o que mede e quem citou", "trecho": "cópia literal de até 12 palavras do original em ${IDIOMAS[idioma].nome}, contendo o número, sem a marca de minuto"}],
+"numeros": [{"numero": "em algarismos", "o_que": "o que mede e quem citou", "trecho": "cópia literal de até 12 palavras do original em ${nomeDoIdioma(idioma)}, contendo o número, sem a marca de minuto"}],
 "termos": [{"termo": "sigla ou jargão usado no episódio", "explicacao": "uma frase simples"}],
 "citados": [{"nome": "livro, estudo, empresa ou pessoa citada", "o_que": "em poucas palavras, por que foi citado"}],
 "trechos": [{"minuto": 40, "porque": "por que vale ouvir justamente esta parte"}],
@@ -45,6 +46,7 @@ export function validarDetalhe(r, transcricao) {
   };
 }
 
+/** `idioma` null: nem português nem inglês. O resumo sai sem números, que não haveria como conferir. */
 export async function detalharEpisodio(cliente, ep, transcricao, idioma = 'en') {
   const texto = transcricao.slice(0, MAX_TRANSCRICAO);
   const usuario = `Programa: ${ep.nome}\nTítulo: ${ep.titulo}\nDescrição: ${ep.descricao.slice(0, 4000)}\n\nTRANSCRIÇÃO:\n${texto}`;
@@ -52,5 +54,6 @@ export async function detalharEpisodio(cliente, ep, transcricao, idioma = 'en') 
     sistema: pedido(idioma), usuario, maxTokens: 16000, esforco: 'medium',
   })), texto);
   const r = await tentar().catch(tentar);
-  return { ...r, numeros: conferirNumeros(r.numeros, texto.replace(/\[minuto \d+\]/g, ' '), idioma) };
+  const numeros = idioma ? conferirNumeros(r.numeros, texto.replace(/\[minuto \d+\]/g, ' '), idioma) : [];
+  return { ...r, numeros };
 }

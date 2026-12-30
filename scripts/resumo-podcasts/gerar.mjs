@@ -17,8 +17,10 @@ import { emLotes } from './em-lotes.mjs';
 import { calcularJanela, lerEstado, proximoEstado } from './estado.mjs';
 import { baixarFeed } from './baixar-feed.mjs';
 import { selecionarNovos } from './feed-lib.mjs';
+import { chamarFuncao } from './funcao.mjs';
+import { devePedirMensal } from './mensal.mjs';
 import { criarCliente, criarOrcamento } from './openrouter.mjs';
-import { comPedidos } from './pedidos.mjs';
+import { comPedidos, novoAcesso } from './pedidos.mjs';
 import { custoEstimado, custoRadar, linhasDoRadar, resumirEpisodio } from './resumir.mjs';
 import { obterTexto } from './transcricao.mjs';
 
@@ -57,6 +59,17 @@ async function processarNucleo({ cliente, orcamento, idioma }, ep) {
   }
 }
 
+// As sugestões do mês saem em e-mail próprio, pela rotina sob pedido. A função só aceita uma vez por
+// mês, então as duas edições podem chamar. Falha aqui não atrapalha o e-mail do dia.
+async function pedirSugestoesDoMes(estado, agora) {
+  if (!devePedirMensal(estado, agora)) return;
+  try {
+    console.error(`sugestões do mês: ${(await chamarFuncao({ mensal: true })).situacao}`);
+  } catch (erro) {
+    console.error(`aviso: sugestões do mês: ${erro.message}`);
+  }
+}
+
 async function principal() {
   const { values: op } = parseArgs({
     options: {
@@ -77,6 +90,7 @@ async function principal() {
   const agora = new Date();
   const estado = op.estado ? lerEstado(readFileSync(op.estado, 'utf8')) : null;
   const janela = calcularJanela(estado, agora);
+  if (op['chave-externa']) await pedirSugestoesDoMes(estado, agora); // só na nuvem
   if (janela.jaEnviadoHoje && !op.forcar) return 'JA_ENVIADO';
 
   const orcamento = criarOrcamento(teto);
@@ -101,8 +115,11 @@ async function principal() {
   // O botão "Resumo detalhado" sai em todos, menos nos rápidos, que já são o episódio inteiro.
   const { episodios: comBotao, pedidos } = comPedidos([...resumidos.filter((e) => !e.breve), ...radar], op.lista, agora);
 
+  const acesso = novoAcesso(agora);
+
   const email = montarEmail({
     titulo,
+    acesso: acesso.codigo,
     nucleo: comBotao.filter((e) => e.resumo),
     breves: resumidos.filter((e) => e.breve),
     radar: comBotao.filter((e) => !e.resumo),
@@ -114,12 +131,19 @@ async function principal() {
   // Quem falhou fica fora dos vistos: a folga da janela dá uma nova chance amanhã.
   const comFalha = new Set(semResumo.map((e) => e.id));
   const concluidos = episodios.filter((e) => !comFalha.has(e.id));
+  const estadoNovo = proximoEstado(estado, {
+    episodios: concluidos,
+    feedsLidos,
+    agora,
+    pedidos: { ...pedidos, ...acesso.pedidos },
+    enviados: [...resumidos, ...radar.filter((e) => !e.falha)],
+  });
   mkdirSync(op.saida, { recursive: true });
   const gravar = (nome, conteudo) => writeFileSync(join(op.saida, nome), conteudo);
   gravar('email.html', email.html);
   gravar('email.txt', email.texto);
   gravar('assunto.txt', email.assunto);
-  gravar('estado-novo.json', `${JSON.stringify(proximoEstado(estado, { episodios: concluidos, feedsLidos, agora, pedidos }), null, 1)}\n`);
+  gravar('estado-novo.json', `${JSON.stringify(estadoNovo, null, 1)}\n`);
   console.error(`custo: US$ ${orcamento.gasto().toFixed(3)} (teto ${teto}); HTML: ${email.html.length} caracteres`);
   return 'PRONTO';
 }

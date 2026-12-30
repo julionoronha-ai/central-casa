@@ -78,8 +78,9 @@ export function criarCliente({
   }
 
   return {
-    transcrever: (mp3) => pedir('/audio/transcriptions', {
-      model: MODELO_AUDIO, input_audio: { data: mp3.toString('base64'), format: 'mp3' }, language: idioma, temperature: 0, ...provedor,
+    // `idiomaDaParte` vale para quem só descobre o idioma no caminho (pedido avulso).
+    transcrever: (mp3, idiomaDaParte = idioma) => pedir('/audio/transcriptions', {
+      model: MODELO_AUDIO, input_audio: { data: mp3.toString('base64'), format: 'mp3' }, ...(idiomaDaParte && { language: idiomaDaParte }), temperature: 0, ...provedor,
     }, (d) => d.text, { aceitaVazio: true }), // vinheta sem fala devolve texto vazio
     conversar: ({ sistema, usuario, maxTokens, esforco = 'low' }) => pedir('/chat/completions', {
       model: MODELO_TEXTO, max_tokens: maxTokens, reasoning: { effort: esforco },

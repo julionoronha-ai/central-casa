@@ -9,6 +9,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import { emLotes } from './em-lotes.mjs';
+import { idiomaDoTexto } from './idioma.mjs';
 import { MINUTOS_POR_MARCA, escolherTranscricao, limparComMinutos, limparTranscricao, marca } from './feed-lib.mjs';
 
 const rodar = promisify(execFile);
@@ -33,7 +34,20 @@ function limitador() {
   });
 }
 
-async function transcreverAudio(cliente, ep, comMinutos) {
+/**
+ * Transcreve as partes em ordem. Com `detectar`, a segunda parte (a primeira costuma ser vinheta e
+ * anúncio) vai antes, sem idioma, e define o das outras: soltas, algumas saem no idioma errado.
+ */
+export async function transcreverPartes(cliente, partes, { detectar, ler }) {
+  const transcrever = async (p, idioma) => cliente.transcrever(await ler(p), idioma);
+  if (!detectar) return emLotes(partes, PARTES_POR_VEZ, (p) => transcrever(p));
+  const amostra = partes[Math.min(1, partes.length - 1)];
+  const textoAmostra = await transcrever(amostra);
+  const idioma = idiomaDoTexto(textoAmostra) ?? undefined;
+  return emLotes(partes, PARTES_POR_VEZ, (p) => (p === amostra ? textoAmostra : transcrever(p, idioma)));
+}
+
+async function transcreverAudio(cliente, ep, { comMinutos, detectarIdioma }) {
   const passo = comMinutos ? MINUTOS_POR_MARCA : MINUTOS_POR_PARTE;
   if (!ep.audio) throw new Error('episódio sem áudio no feed');
   const pasta = await mkdtemp(join(tmpdir(), 'podcast-'));
@@ -46,15 +60,15 @@ async function transcreverAudio(cliente, ep, comMinutos) {
       '-f', 'segment', '-segment_time', String(passo * 60), join(pasta, 'parte_%03d.mp3')],
     { timeout: TIMEOUT_FFMPEG_MS, killSignal: 'SIGKILL' });
     const partes = (await readdir(pasta)).filter((f) => f.startsWith('parte_')).sort();
-    const textos = await emLotes(partes, PARTES_POR_VEZ, async (f) => cliente.transcrever(await readFile(join(pasta, f))));
+    const textos = await transcreverPartes(cliente, partes, { detectar: detectarIdioma, ler: (f) => readFile(join(pasta, f)) });
     return textos.map((t, i) => (comMinutos ? `${marca(i * passo)} ${t}` : t)).join(' ');
   } finally {
     await rm(pasta, { recursive: true, force: true });
   }
 }
 
-/** `comMinutos` intercala "[minuto N]" no texto, para o resumo detalhado. */
-export async function obterTexto(cliente, ep, { comMinutos = false } = {}) {
+/** `comMinutos` intercala "[minuto N]" no texto, para o resumo detalhado. `detectarIdioma`: ver transcreverPartes. */
+export async function obterTexto(cliente, ep, { comMinutos = false, detectarIdioma = false } = {}) {
   const pronta = escolherTranscricao(ep.transcricoes);
   if (pronta) {
     try {
@@ -67,7 +81,7 @@ export async function obterTexto(cliente, ep, { comMinutos = false } = {}) {
       console.error(`aviso: ${ep.nome}: transcrição pronta falhou (${erro.message}), usando o áudio`);
     }
   }
-  const texto = await transcreverAudio(cliente, ep, comMinutos);
+  const texto = await transcreverAudio(cliente, ep, { comMinutos, detectarIdioma });
   if (!pareceCompleta(texto, ep.minutos)) throw new Error('transcrição incompleta');
   return { texto, fonte: 'transcrição automática' };
 }
