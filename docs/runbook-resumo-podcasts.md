@@ -159,8 +159,8 @@ por programa fica no `estado.json` (`contagem`, 3 meses) e só é usada com 15 d
 ### Cópia no segundo cérebro
 
 Roda no Mac do Júlio, fora deste repositório: `~/evolving-brain/scripts/podcasts_para_vault.py`, às
-07:40, 12:40, 18:40 e 23:20. Lê no Gmail os e-mails "Resumo detalhado" enviados pela própria conta e
-grava uma nota por e-mail. Ele depende da **ficha no fim do `email.txt`** (`programa`, `titulo`,
+6h, 7h e 8h. Lê no Gmail os e-mails "Resumo detalhado" enviados pela própria conta, inclusive na
+lixeira, e grava uma nota por e-mail. Sem nada para copiar no dia, avisa no Telegram. Ele depende da **ficha no fim do `email.txt`** (`programa`, `titulo`,
 `publicado`, `minutos`, `fonte`, `link`): ao mudar `build-detalhe.mjs`, conferir o script também.
 
 ### Publicar mudança na função ou na tabela
