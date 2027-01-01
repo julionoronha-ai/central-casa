@@ -62,18 +62,47 @@ test('episódio breve pede só a ideia central e recusa resposta sem ela', async
   await assert.rejects(resumirEpisodio({ conversar: async () => '{"tese":""}' }, breve, 'x', 'pt'), /tese/);
 });
 
-test('transcrever manda o idioma e o provedor preferido, com reserva se ele cair', async () => {
+test('transcrever manda o idioma e o modelo da lista; no Whisper, prefere a Groq, com reserva se ela cair', async () => {
   const corpos = [];
   const buscar = async (_, o) => {
     corpos.push(JSON.parse(o.body));
     return { ok: true, status: 200, text: async () => '{"text":"oi"}' };
   };
   const base = { chave: 'k', orcamento: criarOrcamento(1), buscar };
-  await criarCliente({ ...base, idioma: 'pt', provedorAudio: 'deepinfra' }).transcrever(Buffer.from('a'));
+  await criarCliente({ ...base, idioma: lista.idioma, modeloAudio: lista.modeloAudio }).transcrever(Buffer.from('a'));
   assert.equal(corpos[0].language, 'pt');
-  assert.deepEqual(corpos[0].provider, { order: ['deepinfra'], allow_fallbacks: true });
+  assert.equal(corpos[0].model, 'cohere/transcribe-2-nano');
+  assert.equal('provider' in corpos[0], false);
   await criarCliente(base).transcrever(Buffer.from('a'));
-  assert.equal('provider' in corpos[1], false);
+  assert.equal(corpos[1].model, 'openai/whisper-large-v3-turbo');
+  assert.deepEqual(corpos[1].provider, { order: ['groq'], allow_fallbacks: true });
+});
+
+test('se o modelo da lista falhar, o resto sai pelo Whisper, sem repetir a espera; sem saldo, para na hora', async () => {
+  const comFalha = (status) => {
+    const modelos = [];
+    const buscar = async (_, o) => {
+      const { model } = JSON.parse(o.body);
+      modelos.push(model);
+      const ok = model.startsWith('openai/');
+      return { ok, status: ok ? 200 : status, text: async () => '{"text":"oi"}' };
+    };
+    const cliente = criarCliente({
+      chave: 'k', orcamento: criarOrcamento(1), buscar, esperar: async () => {}, modeloAudio: 'cohere/transcribe-2-nano',
+    });
+    return { cliente, modelos };
+  };
+  const fora = comFalha(503);
+  const [cohere, whisper] = ['cohere/transcribe-2-nano', 'openai/whisper-large-v3-turbo'];
+  assert.equal(await fora.cliente.transcrever(Buffer.from('a')), 'oi');
+  assert.equal(await fora.cliente.transcrever(Buffer.from('b')), 'oi');
+  assert.deepEqual(fora.modelos, [cohere, cohere, whisper, whisper]);
+  const recusado = comFalha(403);
+  assert.equal(await recusado.cliente.transcrever(Buffer.from('a')), 'oi');
+  assert.deepEqual(recusado.modelos, [cohere, whisper]);
+  const semSaldo = comFalha(402);
+  await assert.rejects(semSaldo.cliente.transcrever(Buffer.from('a')), /saldo/);
+  assert.deepEqual(semSaldo.modelos, [cohere]);
 });
 
 test('e-mail: título próprio e breves em seção separada, contados como resumidos', () => {

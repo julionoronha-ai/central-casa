@@ -30,6 +30,13 @@ test('conversar devolve o texto e soma o custo', async () => {
   assert.equal(orcamento.gasto(), 0.02);
 });
 
+test('toda chamada se identifica, senão o gasto aparece como "Unknown" no OpenRouter', async () => {
+  const { c, chamadas } = cliente([chat('oi')]);
+  await c.conversar({ sistema: 's', usuario: 'u', maxTokens: 10 });
+  assert.equal(chamadas[0].cabecalhos['X-Title'], 'resumo-podcasts');
+  assert.ok(chamadas[0].cabecalhos['HTTP-Referer']);
+});
+
 test('repete em 429 e em queda de rede', async () => {
   const { c, chamadas } = cliente([resp(429, {}), new Error('ECONNRESET'), chat('ok')]);
   assert.equal(await c.conversar({ sistema: 's', usuario: 'u', maxTokens: 10 }), 'ok');
