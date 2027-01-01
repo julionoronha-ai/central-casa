@@ -82,7 +82,7 @@ async function principal() {
   });
   if (!op.saida) throw new Error('uso: gerar.mjs --saida DIR [--lista podcasts-br.json] [--estado estado.json] [--forcar]');
   const {
-    podcasts, titulo, idioma, provedorAudio, tetoUsd = TETO_PADRAO,
+    podcasts, titulo, idioma, modeloAudio, tetoUsd = TETO_PADRAO,
   } = JSON.parse(readFileSync(new URL(op.lista, import.meta.url), 'utf8'));
   const teto = Number(process.env.RESUMO_TETO_USD ?? tetoUsd);
   if (!(teto > 0)) throw new Error('RESUMO_TETO_USD inválido');
@@ -95,7 +95,7 @@ async function principal() {
 
   const orcamento = criarOrcamento(teto);
   const cliente = criarCliente({
-    chave: process.env.OPENROUTER_API_KEY, chaveExterna: op['chave-externa'], orcamento, idioma, provedorAudio,
+    chave: process.env.OPENROUTER_API_KEY, chaveExterna: op['chave-externa'], orcamento, idioma, modeloAudio,
   });
   const { episodios, feedsLidos, falhas } = await coletar(podcasts, janela);
   if (falhas.length === podcasts.length) throw new Error(`nenhum feed respondeu; o primeiro erro foi ${falhas[0]}`);

@@ -13,9 +13,9 @@ demais) ganha uma linha, tirada da descrição do episódio.
 | Rotina na nuvem | 04:58 BRT | 05:10 BRT |
 | Estado | `claude/estado-resumo-podcasts` | `claude/estado-resumo-podcasts-br` (terceiro argumento `br` no `estado-git.sh`) |
 | Teto por rodada | US$ 0,60 | US$ 1,20 |
-| Transcrição | provedor escolhido pelo OpenRouter | preferência pela DeepInfra |
+| Transcrição | Whisper, com preferência pela Groq | `cohere/transcribe-2-nano` |
 
-O arquivo da lista brasileira traz `titulo`, `idioma`, `tetoUsd` e `provedorAudio`; na
+O arquivo da lista brasileira traz `titulo`, `idioma`, `tetoUsd` e `modeloAudio`; na
 estrangeira valem os padrões do código. Por programa, `minMinutos` troca o mínimo de 5 minutos e
 `breveAte` define até quantos minutos o episódio ganha só uma ou duas frases, na seção
 "Rápidos". Hoje só o Jota Jota usa os dois, por causa do programa diário "O Trabalho Devolve".
@@ -25,9 +25,19 @@ política, tecnologia, negócios, ciência ou saúde. Usam: The Joe Rogan Experi
 Inteligência Ltda. O que ficou de fora é contado no rodapé do e-mail. Teste de 30/12/2026, em 72
 episódios reais: saíram 15 de 24 do Rogan, 7 de 24 do Flow e 8 de 24 do Inteligência.
 
-**Por que a DeepInfra (medido em 28/12/2026):** custa US$ 0,012 por hora de áudio, contra
-US$ 0,04 da Groq e da PrimeIntellect. Em 4 trechos (34 min), deixou de fora de 1% a 5% das
-palavras, em frases soltas. Para voltar atrás, apagar `provedorAudio` da lista.
+**Por que estes transcritores (medido em 01/01/2027):** o Whisper na DeepInfra é o mais barato
+(US$ 0,012 por hora de áudio), mas perde fala. Palavras transcritas em três episódios inteiros:
+
+| | Whisper, DeepInfra | Whisper, Groq (US$ 0,040/h) | Cohere Transcribe 2 Nano (US$ 0,030/h) |
+| --- | --- | --- | --- |
+| O Assunto | 6.653 | 7.133 | 7.328 |
+| Petit Journal | 4.178 | 4.169 | 4.260 |
+| Foro de Teresina | 11.189 | 11.589 | 11.982 |
+
+Em inglês, contra a transcrição oficial de três programas, a Groq errou menos (3% a 8%) que a
+DeepInfra (5% a 9%) e que a Cohere (4% a 12%). O pedido avulso, que pode vir em qualquer idioma,
+usa o Whisper na Groq. Se a Cohere falhar (2 tentativas de até 60 s), o resto da rodada sai pelo
+Whisper, com um aviso no log. Para voltar atrás na edição brasileira, apagar `modeloAudio` da lista.
 
 O restante deste runbook vale para as duas. A chave do OpenRouter é a mesma, com limite de
 US$ 50 por mês (renova no dia 1º).
@@ -41,8 +51,8 @@ US$ 50 por mês (renova no dia 1º).
 3. A sessão envia pelo conector Gmail e só então publica o estado novo.
 
 Transcrição: usa a do próprio programa (tag `podcast:transcript`); na falta, transcreve o
-áudio com `openai/whisper-large-v3-turbo`. Resumo: `anthropic/claude-sonnet-5.6`. Os dois
-pelo OpenRouter.
+áudio com `openai/whisper-large-v3-turbo` ou com o `modeloAudio` da lista. Resumo:
+`anthropic/claude-sonnet-5.6`. Tudo pelo OpenRouter, onde o gasto aparece como `resumo-podcasts`.
 
 ## Arquivos (`scripts/resumo-podcasts/`)
 

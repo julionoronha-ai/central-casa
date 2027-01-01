@@ -74,19 +74,19 @@ async function acharFonte(registro) {
     return { programa: { nome, feed }, idioma: null };
   }
   if (!LISTAS.includes(registro.lista)) throw new Error('lista desconhecida');
-  const { podcasts, idioma, provedorAudio } = lerLista(registro.lista);
+  const { podcasts, idioma, modeloAudio } = lerLista(registro.lista);
   const programa = podcasts.find((p) => p.nome === registro.nome);
   if (!programa) throw new Error('o programa saiu da lista');
-  return { programa, idioma, provedorAudio };
+  return { programa, idioma, modeloAudio };
 }
 
 async function detalhar(registro, chaveExterna) {
-  const { programa, idioma, provedorAudio } = await acharFonte(registro);
+  const { programa, idioma, modeloAudio } = await acharFonte(registro);
   const achado = (await baixarFeed(programa)).find((e) => e.id === registro.id);
   if (!achado) throw new Error('o episódio não está mais no feed do programa');
   const ep = { ...achado, nome: programa.nome };
   const orcamento = criarOrcamento(TETO_USD);
-  const cliente = criarCliente({ chave: process.env.OPENROUTER_API_KEY, chaveExterna, orcamento, idioma, provedorAudio });
+  const cliente = criarCliente({ chave: process.env.OPENROUTER_API_KEY, chaveExterna, orcamento, idioma, modeloAudio });
   try {
     const { texto, fonte } = await obterTexto(cliente, ep, { comMinutos: true, detectarIdioma: Boolean(registro.avulso) });
     const falado = registro.avulso ? idiomaDoTexto(texto) : idioma;
