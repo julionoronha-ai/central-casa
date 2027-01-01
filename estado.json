@@ -1,31 +1,31 @@
 {
- "ultimoEnvio": "2026-12-31T08:10:40.132Z",
+ "ultimoEnvio": "2027-01-01T08:10:33.259Z",
  "feeds": {
-  "O Assunto": "2026-12-31T08:10:40.132Z",
-  "Petit Journal": "2026-12-31T08:10:40.132Z",
-  "Foro de Teresina": "2026-12-31T08:10:40.132Z",
-  "A Hora": "2026-12-31T08:10:40.132Z",
-  "O Mundo em Meia Hora": "2026-12-31T08:10:40.132Z",
-  "Xadrez Verbal": "2026-12-31T08:10:40.132Z",
-  "Market Makers": "2026-12-31T08:10:40.132Z",
-  "Stock Pickers": "2026-12-31T08:10:40.132Z",
-  "Os Sócios": "2026-12-31T08:10:40.132Z",
-  "Café com Ferri": "2026-12-31T08:10:40.132Z",
-  "Jota Jota Podcast": "2026-12-31T08:10:40.132Z",
-  "IA Sob Controle": "2026-12-31T08:10:40.132Z",
-  "AI First Cast": "2026-12-31T08:10:40.132Z",
-  "Pedro + Cora": "2026-12-31T08:10:40.132Z",
-  "Vida com IA": "2026-12-31T08:10:40.132Z",
-  "Dia a Dia da Economia": "2026-12-31T08:10:40.132Z",
-  "G4 Podcasts": "2026-12-31T08:10:40.132Z",
-  "PrimoCast": "2026-12-31T08:10:40.132Z",
-  "Como Você Fez Isso?": "2026-12-31T08:10:40.132Z",
-  "ResumoCast": "2026-12-31T08:10:40.132Z",
-  "Vou Te Mandar um Áudio": "2026-12-31T08:10:40.132Z",
-  "IA Todo Dia": "2026-12-31T08:10:40.132Z",
-  "Nutrição, Exercício e Saúde": "2026-12-31T08:10:40.132Z",
-  "Flow Podcast": "2026-12-31T08:10:40.132Z",
-  "Inteligência Ltda.": "2026-12-31T08:10:40.132Z"
+  "O Assunto": "2027-01-01T08:10:33.259Z",
+  "Petit Journal": "2027-01-01T08:10:33.259Z",
+  "Foro de Teresina": "2027-01-01T08:10:33.259Z",
+  "A Hora": "2027-01-01T08:10:33.259Z",
+  "O Mundo em Meia Hora": "2027-01-01T08:10:33.259Z",
+  "Xadrez Verbal": "2027-01-01T08:10:33.259Z",
+  "Market Makers": "2027-01-01T08:10:33.259Z",
+  "Stock Pickers": "2027-01-01T08:10:33.259Z",
+  "Os Sócios": "2027-01-01T08:10:33.259Z",
+  "Café com Ferri": "2027-01-01T08:10:33.259Z",
+  "Jota Jota Podcast": "2027-01-01T08:10:33.259Z",
+  "IA Sob Controle": "2027-01-01T08:10:33.259Z",
+  "AI First Cast": "2027-01-01T08:10:33.259Z",
+  "Pedro + Cora": "2027-01-01T08:10:33.259Z",
+  "Vida com IA": "2027-01-01T08:10:33.259Z",
+  "Dia a Dia da Economia": "2027-01-01T08:10:33.259Z",
+  "G4 Podcasts": "2027-01-01T08:10:33.259Z",
+  "PrimoCast": "2027-01-01T08:10:33.259Z",
+  "Como Você Fez Isso?": "2027-01-01T08:10:33.259Z",
+  "ResumoCast": "2027-01-01T08:10:33.259Z",
+  "Vou Te Mandar um Áudio": "2027-01-01T08:10:33.259Z",
+  "IA Todo Dia": "2027-01-01T08:10:33.259Z",
+  "Nutrição, Exercício e Saúde": "2027-01-01T08:10:33.259Z",
+  "Flow Podcast": "2027-01-01T08:10:33.259Z",
+  "Inteligência Ltda.": "2027-01-01T08:10:33.259Z"
  },
  "vistos": {
   "85e9a929-3b09-4b97-9280-07cb9df610ec": "2026-12-27T21:02:04.000Z",
@@ -51,7 +51,13 @@
   "b36097f1-3e67-4876-981f-2dc33a463332": "2026-12-30T22:00:01.000Z",
   "be85224f-be7d-434e-8a33-2c78c3540c3c": "2026-12-31T04:02:00.000Z",
   "6ae8328e-3f62-4dad-a39a-55a27fac7318": "2026-12-31T00:00:00.000Z",
-  "aeeab23c-023e-424c-85ab-55e3bf9400a0": "2026-12-30T21:00:00.000Z"
+  "aeeab23c-023e-424c-85ab-55e3bf9400a0": "2026-12-30T21:00:00.000Z",
+  "aaeaf1ae-fa95-11f1-9e67-63588685e8bb": "2027-01-01T07:00:00.000Z",
+  "https://api.spreaker.com/episode/77313879": "2026-12-31T19:50:02.000Z",
+  "1c5e883a-f0a8-482a-b35e-08814f256a2d": "2027-01-01T04:02:00.000Z",
+  "5da9432b-4e61-4c2e-b953-9cdc1a5f7cc0": "2027-01-01T03:05:00.000Z",
+  "694817d2-694e-45c9-8dd1-ec835455754d": "2026-12-31T09:00:00.000Z",
+  "1afae328-ba36-4f8d-93e3-54f44d6628bc": "2026-12-31T10:00:00.000Z"
  },
  "pedidos": {
   "b19bc0ccff8a2ba1b49503576b019e11ebbe244ee39979c53ee5809084315ac7": {
@@ -105,6 +111,50 @@
   "a534848387d25562ff3e253fc6b116866fb784bbe5baf488e59f95ea88404ed1": {
    "tipo": "avulso",
    "em": "2026-12-31T08:10:40.132Z"
+  },
+  "ffdb81dfa88997fd3c3ea8d65aefa21fbcb6ba6867ffba032c2730c9f96efa82": {
+   "lista": "podcasts-br.json",
+   "nome": "A Hora",
+   "id": "aaeaf1ae-fa95-11f1-9e67-63588685e8bb",
+   "titulo": "A Hora #128 - Jango, Castello e o porta-aviões: as lições de golpe",
+   "link": "",
+   "em": "2027-01-01T08:10:33.259Z"
+  },
+  "dafb2c74b2dfa5b9b43bb78125ccd38c6c5102fb800d0b9e447046252871e3ab": {
+   "lista": "podcasts-br.json",
+   "nome": "Stock Pickers",
+   "id": "https://api.spreaker.com/episode/77313879",
+   "titulo": "[ESPECIAL] O QUE TRAVA O BRASIL? MARCOS MENDES, GUSTAVO LOYOLA E CLÁUDIO ANDRADE RESPONDEM",
+   "link": "https://www.spreaker.com/episode/especial-o-que-trava-o-brasil-marcos-mendes-gustavo-loyola-e-claudio-andrade-respondem--77313879",
+   "em": "2027-01-01T08:10:33.259Z"
+  },
+  "f99796899307c68531e4c6e160fc97b9036639cad5318384a5b9ed7b6ce8cf79": {
+   "lista": "podcasts-br.json",
+   "nome": "IA Sob Controle",
+   "id": "5da9432b-4e61-4c2e-b953-9cdc1a5f7cc0",
+   "titulo": "317: Retrospectiva de 2026 e apostas para 2027 com os Avengers da IA",
+   "link": "https://podcasters.spotify.com/pod/show/iasobcontrole/episodes/317-Retrospectiva-de-2026-e-apostas-para-2027-com-os-Avengers-da-IA-e3vhgka",
+   "em": "2027-01-01T08:10:33.259Z"
+  },
+  "727223acd1777fd07f7d40accb89f6d386d0f8d4b55daf45fbbf2c8d28190a8f": {
+   "lista": "podcasts-br.json",
+   "nome": "Vida com IA",
+   "id": "694817d2-694e-45c9-8dd1-ec835455754d",
+   "titulo": "#194- Previsões da IA para 2027",
+   "link": "https://podcasters.spotify.com/pod/show/filipe-lauar/episodes/194--Previses-da-IA-para-2027-e3v398p",
+   "em": "2027-01-01T08:10:33.259Z"
+  },
+  "3572062d1cc577a5160b1637a1339ccb2b416715ea5377560f2c07d823e0b264": {
+   "lista": "podcasts-br.json",
+   "nome": "ResumoCast",
+   "id": "1afae328-ba36-4f8d-93e3-54f44d6628bc",
+   "titulo": "T7 EP71 \"Dobre seus Lucros\" de Bob Fifer: da Mega da Virada à nota do fornecedor",
+   "link": "https://podcasters.spotify.com/pod/show/resumocast/episodes/T7-EP71-Dobre-seus-Lucros-de-Bob-Fifer-da-Mega-da-Virada--nota-do-fornecedor-e3v77sh",
+   "em": "2027-01-01T08:10:33.259Z"
+  },
+  "6e2057648295b938a61e06eb9d02e176fcc9d2ae6004111cd18ed6dc89c898e0": {
+   "tipo": "avulso",
+   "em": "2027-01-01T08:10:33.259Z"
   }
  },
  "contagem": {
@@ -129,6 +179,41 @@
     "Como Você Fez Isso?": [
      1,
      58,
+     0
+    ]
+   }
+  },
+  "2027-01": {
+   "dias": 1,
+   "programas": {
+    "A Hora": [
+     1,
+     61,
+     0
+    ],
+    "Stock Pickers": [
+     1,
+     48,
+     0
+    ],
+    "Jota Jota Podcast": [
+     1,
+     5,
+     0
+    ],
+    "IA Sob Controle": [
+     1,
+     99,
+     0
+    ],
+    "Vida com IA": [
+     1,
+     19,
+     0
+    ],
+    "ResumoCast": [
+     1,
+     7,
      0
     ]
    }
