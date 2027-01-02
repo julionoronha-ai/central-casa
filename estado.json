@@ -1,31 +1,31 @@
 {
- "ultimoEnvio": "2027-01-01T08:10:33.259Z",
+ "ultimoEnvio": "2027-01-02T08:10:33.795Z",
  "feeds": {
-  "O Assunto": "2027-01-01T08:10:33.259Z",
-  "Petit Journal": "2027-01-01T08:10:33.259Z",
-  "Foro de Teresina": "2027-01-01T08:10:33.259Z",
-  "A Hora": "2027-01-01T08:10:33.259Z",
-  "O Mundo em Meia Hora": "2027-01-01T08:10:33.259Z",
-  "Xadrez Verbal": "2027-01-01T08:10:33.259Z",
-  "Market Makers": "2027-01-01T08:10:33.259Z",
-  "Stock Pickers": "2027-01-01T08:10:33.259Z",
-  "Os Sócios": "2027-01-01T08:10:33.259Z",
-  "Café com Ferri": "2027-01-01T08:10:33.259Z",
-  "Jota Jota Podcast": "2027-01-01T08:10:33.259Z",
-  "IA Sob Controle": "2027-01-01T08:10:33.259Z",
-  "AI First Cast": "2027-01-01T08:10:33.259Z",
-  "Pedro + Cora": "2027-01-01T08:10:33.259Z",
-  "Vida com IA": "2027-01-01T08:10:33.259Z",
-  "Dia a Dia da Economia": "2027-01-01T08:10:33.259Z",
-  "G4 Podcasts": "2027-01-01T08:10:33.259Z",
-  "PrimoCast": "2027-01-01T08:10:33.259Z",
-  "Como Você Fez Isso?": "2027-01-01T08:10:33.259Z",
-  "ResumoCast": "2027-01-01T08:10:33.259Z",
-  "Vou Te Mandar um Áudio": "2027-01-01T08:10:33.259Z",
-  "IA Todo Dia": "2027-01-01T08:10:33.259Z",
-  "Nutrição, Exercício e Saúde": "2027-01-01T08:10:33.259Z",
-  "Flow Podcast": "2027-01-01T08:10:33.259Z",
-  "Inteligência Ltda.": "2027-01-01T08:10:33.259Z"
+  "O Assunto": "2027-01-02T08:10:33.795Z",
+  "Petit Journal": "2027-01-02T08:10:33.795Z",
+  "Foro de Teresina": "2027-01-02T08:10:33.795Z",
+  "A Hora": "2027-01-02T08:10:33.795Z",
+  "O Mundo em Meia Hora": "2027-01-02T08:10:33.795Z",
+  "Xadrez Verbal": "2027-01-02T08:10:33.795Z",
+  "Market Makers": "2027-01-02T08:10:33.795Z",
+  "Stock Pickers": "2027-01-02T08:10:33.795Z",
+  "Os Sócios": "2027-01-02T08:10:33.795Z",
+  "Café com Ferri": "2027-01-02T08:10:33.795Z",
+  "Jota Jota Podcast": "2027-01-02T08:10:33.795Z",
+  "IA Sob Controle": "2027-01-02T08:10:33.795Z",
+  "AI First Cast": "2027-01-02T08:10:33.795Z",
+  "Pedro + Cora": "2027-01-02T08:10:33.795Z",
+  "Vida com IA": "2027-01-02T08:10:33.795Z",
+  "Dia a Dia da Economia": "2027-01-02T08:10:33.795Z",
+  "G4 Podcasts": "2027-01-02T08:10:33.795Z",
+  "PrimoCast": "2027-01-02T08:10:33.795Z",
+  "Como Você Fez Isso?": "2027-01-02T08:10:33.795Z",
+  "ResumoCast": "2027-01-02T08:10:33.795Z",
+  "Vou Te Mandar um Áudio": "2027-01-02T08:10:33.795Z",
+  "IA Todo Dia": "2027-01-02T08:10:33.795Z",
+  "Nutrição, Exercício e Saúde": "2027-01-02T08:10:33.795Z",
+  "Flow Podcast": "2027-01-02T08:10:33.795Z",
+  "Inteligência Ltda.": "2027-01-02T08:10:33.795Z"
  },
  "vistos": {
   "85e9a929-3b09-4b97-9280-07cb9df610ec": "2026-12-27T21:02:04.000Z",
@@ -57,7 +57,12 @@
   "1c5e883a-f0a8-482a-b35e-08814f256a2d": "2027-01-01T04:02:00.000Z",
   "5da9432b-4e61-4c2e-b953-9cdc1a5f7cc0": "2027-01-01T03:05:00.000Z",
   "694817d2-694e-45c9-8dd1-ec835455754d": "2026-12-31T09:00:00.000Z",
-  "1afae328-ba36-4f8d-93e3-54f44d6628bc": "2026-12-31T10:00:00.000Z"
+  "1afae328-ba36-4f8d-93e3-54f44d6628bc": "2026-12-31T10:00:00.000Z",
+  "bdf8c998-0458-11f2-bd74-e392ae7bdd39": "2027-01-01T11:00:00.000Z",
+  "5d3565f0-d44b-4d3d-8c1c-ed61b3f32579": "2027-01-02T04:02:00.000Z",
+  "5ace673c-2b08-4175-9611-c0b30870c5d0": "2027-01-01T18:47:25.000Z",
+  "13e32b21-77ff-4b07-aadc-84b97a218f41": "2027-01-01T10:00:00.000Z",
+  "a819c41d-32ec-4e1b-a75a-220419d3dd9e": "2027-01-01T09:00:00.000Z"
  },
  "pedidos": {
   "b19bc0ccff8a2ba1b49503576b019e11ebbe244ee39979c53ee5809084315ac7": {
@@ -155,6 +160,42 @@
   "6e2057648295b938a61e06eb9d02e176fcc9d2ae6004111cd18ed6dc89c898e0": {
    "tipo": "avulso",
    "em": "2027-01-01T08:10:33.259Z"
+  },
+  "794ce4ca74c95388f759afbbeac22cff2fbff0e429ba2986d755a02a65e0d3b4": {
+   "lista": "podcasts-br.json",
+   "nome": "Foro de Teresina",
+   "id": "bdf8c998-0458-11f2-bd74-e392ae7bdd39",
+   "titulo": "A extrema direita e a disputa pelo futuro: uma conversa com Miguel Lago",
+   "link": "",
+   "em": "2027-01-02T08:10:33.795Z"
+  },
+  "7e836c9c6cff4c7e5b5bdbc3b111e3473ada9210314fedab0357185c6f4125b9": {
+   "lista": "podcasts-br.json",
+   "nome": "PrimoCast",
+   "id": "5ace673c-2b08-4175-9611-c0b30870c5d0",
+   "titulo": "Você vai ser criticado | Um princípio por dia #1",
+   "link": "https://podcasters.spotify.com/pod/show/primocast/episodes/Voc-vai-ser-criticado--Um-princpio-por-dia-1-e3viudr",
+   "em": "2027-01-02T08:10:33.795Z"
+  },
+  "249828285313e4cae0f4a774b7ec62b19dabe733b56cb265a7b96c0d3f0abb82": {
+   "lista": "podcasts-br.json",
+   "nome": "ResumoCast",
+   "id": "13e32b21-77ff-4b07-aadc-84b97a218f41",
+   "titulo": "T7 EP72 \"Como Ler Livros\" de Mortimer Adler: quantos livros ler em 2027? (leitura)",
+   "link": "https://podcasters.spotify.com/pod/show/resumocast/episodes/T7-EP72-Como-Ler-Livros-de-Mortimer-Adler-quantos-livros-ler-em-2027--leitura-e3va6s1",
+   "em": "2027-01-02T08:10:33.795Z"
+  },
+  "afb56ddf596203776ddc1e50ccfd5093f6e226e0162ae1f0a213fbb300c7022c": {
+   "lista": "podcasts-br.json",
+   "nome": "IA Todo Dia",
+   "id": "a819c41d-32ec-4e1b-a75a-220419d3dd9e",
+   "titulo": "As histórias de IA mais ABSURDAS de 2026 — Parte 2",
+   "link": "https://podcasters.spotify.com/pod/show/iatododia/episodes/As-histrias-de-IA-mais-ABSURDAS-de-2026--Parte-2-e3vbmmq",
+   "em": "2027-01-02T08:10:33.795Z"
+  },
+  "bca6aa20ba47e5c8d0c584448397fa208e5829a21002ce7e160e3f21f163edee": {
+   "tipo": "avulso",
+   "em": "2027-01-02T08:10:33.795Z"
   }
  },
  "contagem": {
@@ -184,7 +225,7 @@
    }
   },
   "2027-01": {
-   "dias": 1,
+   "dias": 2,
    "programas": {
     "A Hora": [
      1,
@@ -197,8 +238,8 @@
      0
     ],
     "Jota Jota Podcast": [
-     1,
-     5,
+     2,
+     8,
      0
     ],
     "IA Sob Controle": [
@@ -212,8 +253,23 @@
      0
     ],
     "ResumoCast": [
+     2,
+     14,
+     0
+    ],
+    "Foro de Teresina": [
      1,
-     7,
+     78,
+     0
+    ],
+    "PrimoCast": [
+     1,
+     8,
+     0
+    ],
+    "IA Todo Dia": [
+     1,
+     33,
      0
     ]
    }
